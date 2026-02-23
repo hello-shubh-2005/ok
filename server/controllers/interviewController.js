@@ -1,72 +1,90 @@
-const Interview = require('../models/Interview');
+import Interview from '../models/Interview.js';
 
-// Create Interview
-exports.createInterview = async (req, res) => {
+export const createInterview = async (req, res, next) => {
   try {
-    const { title, company, questions } = req.body;
+    const { company, position, date, time, difficulty, description, interviewType } =
+      req.body;
+
     const interview = await Interview.create({
-      userId: req.user.id,
-      title,
+      user: req.userId,
       company,
-      questions,
-      startTime: new Date(),
+      position,
+      date,
+      time,
+      difficulty,
+      description,
+      interviewType,
+      status: 'scheduled',
     });
-    res.status(201).json({ success: true, message: 'Interview created', interview });
+
+    res.status(201).json({
+      success: true,
+      message: 'Interview created successfully',
+      data: interview,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    next(error);
   }
 };
 
-// Get User Interviews
-exports.getUserInterviews = async (req, res) => {
+export const getInterviews = async (req, res, next) => {
   try {
-    const interviews = await Interview.find({ userId: req.user.id }).sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: interviews.length, interviews });
+    const interviews = await Interview.find({ user: req.userId }).sort({
+      date: -1,
+    });
+
+    res.json({
+      success: true,
+      data: interviews,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    next(error);
   }
 };
 
-// Get Interview by ID
-exports.getInterviewById = async (req, res) => {
+export const getInterviewById = async (req, res, next) => {
   try {
     const interview = await Interview.findById(req.params.id);
+
     if (!interview) {
-      return res.status(404).json({ success: false, message: 'Interview not found' });
+      return res.status(404).json({ message: 'Interview not found' });
     }
-    res.status(200).json({ success: true, interview });
+
+    res.json({
+      success: true,
+      data: interview,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    next(error);
   }
 };
 
-// Update Interview
-exports.updateInterview = async (req, res) => {
+export const updateInterview = async (req, res, next) => {
   try {
-    const { questions, endTime, score, feedback, status } = req.body;
     const interview = await Interview.findByIdAndUpdate(
       req.params.id,
-      { questions, endTime, score, feedback, status },
+      req.body,
       { new: true }
     );
-    if (!interview) {
-      return res.status(404).json({ success: false, message: 'Interview not found' });
-    }
-    res.status(200).json({ success: true, message: 'Interview updated', interview });
+
+    res.json({
+      success: true,
+      data: interview,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    next(error);
   }
 };
 
-// Delete Interview
-exports.deleteInterview = async (req, res) => {
+export const deleteInterview = async (req, res, next) => {
   try {
-    const interview = await Interview.findByIdAndDelete(req.params.id);
-    if (!interview) {
-      return res.status(404).json({ success: false, message: 'Interview not found' });
-    }
-    res.status(200).json({ success: true, message: 'Interview deleted' });
+    await Interview.findByIdAndDelete(req.params.id);
+
+    res.json({
+      success: true,
+      message: 'Interview deleted successfully',
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    next(error);
   }
 };

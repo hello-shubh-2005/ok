@@ -1,65 +1,51 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const interviewSchema = new mongoose.Schema(
   {
-    userId: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
     },
-    title: {
+    company: {
       type: String,
       required: true,
     },
-    company: {
+    position: {
       type: String,
-      default: '',
+      required: true,
     },
-    questions: [
-      {
-        questionId: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: 'Question',
-        },
-        answer: String,
-        voiceRecording: String,
-        timestamp: Date,
-      },
-    ],
-    startTime: {
+    date: {
       type: Date,
-      default: Date.now,
+      required: true,
     },
-    endTime: {
-      type: Date,
-      default: null,
+    time: String,
+    difficulty: {
+      type: String,
+      enum: ['easy', 'medium', 'hard'],
+      default: 'medium',
     },
-    duration: {
-      type: Number,
-      default: 0,
+    interviewType: {
+      type: String,
+      enum: ['technical', 'behavioral', 'system-design'],
+      default: 'technical',
+    },
+    description: String,
+    status: {
+      type: String,
+      enum: ['scheduled', 'in-progress', 'completed', 'cancelled'],
+      default: 'scheduled',
     },
     score: {
       type: Number,
-      default: 0,
+      min: 0,
+      max: 100,
     },
-    feedback: {
-      overallScore: Number,
-      sentimentAnalysis: String,
-      strengths: [String],
-      improvements: [String],
-      recommendations: [String],
-    },
-    status: {
-      type: String,
-      enum: ['ongoing', 'completed', 'paused'],
-      default: 'ongoing',
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
+    feedback: String,
+    recording: String,
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Interview', interviewSchema);
+const Interview = mongoose.model('Interview', interviewSchema);
+export default Interview;

@@ -1,19 +1,11 @@
-const express = require('express');
-const {
-  createInterview,
-  getUserInterviews,
-  getInterviewById,
-  updateInterview,
-  deleteInterview,
-} = require('../controllers/interviewController');
-const { authenticate } = require('../middlewares/auth');
+import express from 'express';
+import { authenticate } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.post('/', authenticate, createInterview);
-router.get('/', authenticate, getUserInterviews);
-router.get('/:id', authenticate, getInterviewById);
-router.put('/:id', authenticate, updateInterview);
-router.delete('/:id', authenticate, deleteInterview);
+// Add your interview routes here
+router.get('/', authenticate, (req, res) => {
+  res.json({ message: 'Get interviews endpoint' });
+});
 
-module.exports = router;
+export default router;

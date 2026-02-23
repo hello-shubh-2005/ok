@@ -1,12 +1,11 @@
-const express = require('express');
-const { getUserProfile, updateUserProfile, getAllUsers, deleteUser } = require('../controllers/userController');
-const { authenticate } = require('../middlewares/auth');
+import express from 'express';
+import { authenticate } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.get('/profile', authenticate, getUserProfile);
-router.put('/profile', authenticate, updateUserProfile);
-router.get('/', authenticate, getAllUsers);
-router.delete('/:id', authenticate, deleteUser);
+// Add your user routes here
+router.get('/profile', authenticate, (req, res) => {
+  res.json({ message: 'User profile endpoint' });
+});
 
-module.exports = router;
+export default router;
