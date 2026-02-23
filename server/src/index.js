@@ -15,65 +15,130 @@ import analyticsRoutes from './routes/analytics.js';
 // Import middlewares
 import errorHandler from './middlewares/errorHandler.js';
 
+// Load environment variables
 dotenv.config();
 
+// Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/interview-ai';
 
-// ==================== MIDDLEWARE ====================
-app.use(compression());
-app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-  credentials: true,
-}));
+// ==================== MIDDLEWARE SETUP ====================
+
+// Body parser middleware
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// ==================== DATABASE CONNECTION ====================
-mongoose
-  .connect(MONGODB_URI)
-  .then(() => {
-    console.log('✅ MongoDB Connected Successfully');
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB Connection Error:', err.message);
-    process.exit(1);
-  });
+// Compression middleware
+app.use(compression());
 
-// ==================== ROUTES ====================
-// Health check endpoint
+// CORS middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// ==================== DATABASE CONNECTION ====================
+
+const connectDatabase = async () => {
+  try {
+    await mongoose.connect(MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    console.log('✅ MongoDB Connected Successfully');
+  } catch (error) {
+    console.error('❌ MongoDB Connection Error:', error.message);
+    process.exit(1);
+  }
+};
+
+// ==================== HEALTH CHECK ROUTE ====================
+
 app.get('/api/health', (req, res) => {
-  res.json({ 
+  res.status(200).json({
     status: 'OK',
     message: 'Server is running',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+    uptime: process.uptime(),
   });
 });
 
-// API Routes
+// ==================== API ROUTES ====================
+
+// Auth routes
 app.use('/api/auth', authRoutes);
+
+// User routes
 app.use('/api/users', userRoutes);
+
+// Interview routes
 app.use('/api/interviews', interviewRoutes);
+
+// Practice routes
 app.use('/api/practice', practiceRoutes);
+
+// Resume routes
 app.use('/api/resume', resumeRoutes);
+
+// Analytics routes
 app.use('/api/analytics', analyticsRoutes);
 
-// ==================== ERROR HANDLING ====================
-// 404 handler
+// ==================== 404 HANDLER ====================
+
 app.use('*', (req, res) => {
   res.status(404).json({
     success: false,
     message: 'Route not found',
-    path: req.originalUrl
+    path: req.originalUrl,
+    method: req.method,
   });
 });
 
-// Global error handler (must be last)
+// ==================== GLOBAL ERROR HANDLER ====================
+
 app.use(errorHandler);
 
-// ==================== START SERVER ====================
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
+// ==================== SERVER STARTUP ====================
+
+const startServer = async () => {
+  try {
+    // Connect to database
+    await connectDatabase();
+
+    // Start listening
+    app.listen(PORT, () => {
+      console.log('\n╔════════════════════════════════════════╗');
+      console.log('║    🚀 Interview.AI Server Started 🚀   ║');
+      console.log('╚════════════════════════════════════════╝\n');
+      console.log(`📍 Server running on: http://localhost:${PORT}`);
+      console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);
+      console.log(`🗄️  Database: ${MONGODB_URI}`);
+      console.log(`🌍 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:5173'}`);
+      console.log(`⚙️  Environment: ${process.env.NODE_ENV || 'development'}\n`);
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server:', error.message);
+    process.exit(1);
+  }
+};
+
+// Start the server
+startServer();
+
+// ==================== GRACEFUL SHUTDOWN ====================
+
+process.on('SIGTERM', () => {
+  console.log('\n⚠️  SIGTERM signal received: closing HTTP server');
+  mongoose.connection.close();
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  console.log('\n⚠️  SIGINT signal received: closing HTTP server');
+  mongoose.connection.close();
+  process.exit(0);
 });

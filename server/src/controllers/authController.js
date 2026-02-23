@@ -5,8 +5,8 @@ import jwt from 'jsonwebtoken';
 const generateToken = (userId) => {
   return jwt.sign(
     { userId },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRE }
+    process.env.JWT_SECRET || 'your-secret-key',
+    { expiresIn: process.env.JWT_EXPIRE || '7d' }
   );
 };
 
@@ -14,26 +14,33 @@ export const register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check if user exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Email already registered' });
+    if (!name || !email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'All fields are required' 
+      });
     }
 
-    // Hash password
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Email already registered' 
+      });
+    }
+
     const hashedPassword = await bcryptjs.hash(password, 10);
 
-    // Create user
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
     });
 
-    // Generate token
     const token = generateToken(user._id);
 
     res.status(201).json({
+      success: true,
       message: 'User registered successfully',
       user: {
         id: user._id,
@@ -51,22 +58,33 @@ export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    // Find user
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Email and password are required' 
+      });
+    }
+
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ 
+        success: false,
+        message: 'Invalid credentials' 
+      });
     }
 
-    // Check password
     const isPasswordValid = await bcryptjs.compare(password, user.password);
     if (!isPasswordValid) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ 
+        success: false,
+        message: 'Invalid credentials' 
+      });
     }
 
-    // Generate token
     const token = generateToken(user._id);
 
     res.json({
+      success: true,
       message: 'Login successful',
       user: {
         id: user._id,
@@ -81,5 +99,8 @@ export const login = async (req, res, next) => {
 };
 
 export const logout = (req, res) => {
-  res.json({ message: 'Logout successful' });
+  res.json({ 
+    success: true,
+    message: 'Logout successful' 
+  });
 };

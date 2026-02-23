@@ -32,14 +32,6 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    linkedinUrl: {
-      type: String,
-      default: null,
-    },
-    githubUrl: {
-      type: String,
-      default: null,
-    },
     role: {
       type: String,
       enum: ['user', 'admin'],

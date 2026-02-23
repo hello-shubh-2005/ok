@@ -3,9 +3,16 @@ import { authenticate } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-// Add your practice routes here
 router.get('/', authenticate, (req, res) => {
-  res.json({ message: 'Get practice modules endpoint' });
+  res.json({ 
+    success: true,
+    message: 'Get analytics',
+    data: {
+      totalInterviews: 0,
+      successRate: 0,
+      practiceHours: 0
+    }
+  });
 });
 
 export default router;
