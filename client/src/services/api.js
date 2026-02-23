@@ -1,34 +1,31 @@
 import axios from 'axios';
+import { useAuthStore } from '../store/authStore';
 
-// Vite uses import.meta.env instead of process.env
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
-console.log('API_URL:', API_URL); // For debugging
-
-// Create axios instance
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Add token to requests
+// Request interceptor
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
+  const { token } = useAuthStore.getState();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
 
-// Handle response errors
+// Response interceptor
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('authToken');
-      window.location.href = '/login';
+      const { logout } = useAuthStore.getState();
+      logout();
     }
     return Promise.reject(error);
   }

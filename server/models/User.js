@@ -1,34 +1,24 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Please provide a name'],
-      trim: true,
+      required: true,
     },
     email: {
       type: String,
-      required: [true, 'Please provide an email'],
+      required: true,
       unique: true,
       lowercase: true,
-      match: [/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/, 'Please provide a valid email'],
     },
     password: {
       type: String,
-      required: [true, 'Please provide a password'],
-      minlength: 6,
-      select: false,
+      required: true,
     },
     avatar: {
       type: String,
       default: null,
-    },
-    role: {
-      type: String,
-      enum: ['student', 'admin'],
-      default: 'student',
     },
     bio: {
       type: String,
@@ -36,50 +26,32 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      default: '',
+      default: null,
     },
-    interviewsCompleted: {
-      type: Number,
-      default: 0,
+    location: {
+      type: String,
+      default: null,
     },
-    totalScore: {
-      type: Number,
-      default: 0,
+    linkedinUrl: {
+      type: String,
+      default: null,
+    },
+    githubUrl: {
+      type: String,
+      default: null,
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   { timestamps: true }
 );
 
-// ✅ FIXED: Hash password using callback - avoid 'next' shadowing
-userSchema.pre('save', function (callback) {
-  const user = this;
-
-  // If password is not modified, skip hashing
-  if (!user.isModified('password')) {
-    return callback();
-  }
-
-  // Hash the password
-  bcrypt.hash(user.password, 10, function (err, hash) {
-    if (err) {
-      return callback(err);
-    }
-    user.password = hash;
-    callback();
-  });
-});
-
-// ✅ Compare password method
-userSchema.methods.comparePassword = function (enteredPassword) {
-  return new Promise((resolve, reject) => {
-    bcrypt.compare(enteredPassword, this.password, function (err, isMatch) {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(isMatch);
-      }
-    });
-  });
-};
-
-module.exports = mongoose.model('User', userSchema);
+const User = mongoose.model('User', userSchema);
+export default User;
