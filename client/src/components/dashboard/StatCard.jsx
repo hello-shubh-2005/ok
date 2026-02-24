@@ -1,28 +1,83 @@
-import { Link } from 'react-router-dom';
-import Card from '../ui/Card';
+import { Calendar, CheckCircle, Zap } from 'lucide-react';
+import '../../styles/recent-activity.css';
 
-const StatCard = ({ icon: Icon, title, value, color, action }) => {
-  const colorClasses = {
-    blue: 'from-blue-500 to-blue-600 text-blue-100',
-    purple: 'from-purple-500 to-purple-600 text-purple-100',
-    green: 'from-green-500 to-green-600 text-green-100',
-    orange: 'from-orange-500 to-orange-600 text-orange-100',
-  };
+const RecentActivity = ({ user }) => {
+  const activities = [
+    {
+      id: 1,
+      type: 'interview',
+      title: 'Completed Technical Interview',
+      company: 'TCS Prep',
+      score: 78,
+      date: '2 hours ago',
+      icon: Zap,
+      color: '#10B981',
+    },
+    {
+      id: 2,
+      type: 'aptitude',
+      title: 'Finished Quantitative Aptitude',
+      topic: 'Number System',
+      score: 85,
+      date: '5 hours ago',
+      icon: CheckCircle,
+      color: '#34D399',
+    },
+    {
+      id: 3,
+      type: 'resume',
+      title: 'Resume Analyzed',
+      atsScore: 82,
+      date: '1 day ago',
+      icon: Calendar,
+      color: '#059669',
+    },
+  ];
 
   return (
-    <Link to={action}>
-      <Card hover className="bg-gradient-to-br" style={{
-        backgroundImage: `linear-gradient(135deg, var(--tw-gradient-stops))`
-      }}>
-        <div className={`bg-gradient-to-br ${colorClasses[color]} rounded-xl p-4 mb-4 w-fit`}>
-          <Icon size={28} />
-        </div>
-        <h3 className="text-gray-600 text-sm font-semibold mb-1">{title}</h3>
-        <p className="text-3xl font-bold text-dark">{value}</p>
-        <p className="text-gray-500 text-xs mt-2">View Details →</p>
-      </Card>
-    </Link>
+    <section className="recent-activity-container">
+      <div className="activity-header">
+        <h2>Recent Activity</h2>
+        <a href="#" className="view-all">
+          View All →
+        </a>
+      </div>
+
+      <div className="activity-list">
+        {activities.map((activity, index) => {
+          const IconComponent = activity.icon;
+          return (
+            <div key={index} className="activity-item">
+              <div
+                className="activity-icon"
+                style={{ backgroundColor: `${activity.color}20` }}
+              >
+                <IconComponent size={20} color={activity.color} />
+              </div>
+
+              <div className="activity-content">
+                <div className="activity-main">
+                  <h4>{activity.title}</h4>
+                  <p className="activity-meta">
+                    {activity.company || activity.topic || `ATS: ${activity.atsScore}%`}
+                  </p>
+                </div>
+
+                <div className="activity-score">
+                  {activity.score && (
+                    <span className="score-badge" style={{ color: activity.color }}>
+                      {activity.score}%
+                    </span>
+                  )}
+                  <span className="activity-time">{activity.date}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 
-export default StatCard;
+export default RecentActivity;

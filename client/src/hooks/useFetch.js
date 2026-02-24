@@ -7,23 +7,36 @@ export const useFetch = (url, options = {}) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await api.get(url, options);
-        setData(response.data);
-        setError(null);
+        const response = await api.get(url);
+        if (isMounted) {
+          setData(response.data.data);
+          setError(null);
+        }
       } catch (err) {
-        setError(err.response?.data?.message || 'Error fetching data');
+        if (isMounted) {
+          setError(err.response?.data?.message || 'Error fetching data');
+          setData(null);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
-    if (url) {
-      fetchData();
-    }
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, [url]);
 
   return { data, loading, error };
 };
+
+export default useFetch;

@@ -1,21 +1,20 @@
 import express from 'express';
+import * as userController from '../controllers/userController.js';
 import { authenticate } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.get('/profile', authenticate, (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'User profile endpoint',
-    userId: req.userId 
-  });
-});
+// Public routes
+router.get('/profile/:userId', userController.getPublicProfile);
+router.get('/search', userController.searchUsers);
+router.get('/leaderboard', userController.getLeaderboard);
 
-router.put('/profile', authenticate, (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'Profile updated successfully' 
-  });
-});
+// Protected routes
+router.use(authenticate);
+router.get('/me', userController.getUserProfile);
+router.put('/profile', userController.updateProfile);
+router.put('/preferences', userController.updatePreferences);
+router.post('/change-password', userController.changePassword);
+router.delete('/delete-account', userController.deleteAccount);
 
 export default router;

@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: [
     './index.html',
@@ -7,13 +6,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#3B82F6',
-        secondary: '#8B5CF6',
-        success: '#10B981',
-        warning: '#F59E0B',
-        danger: '#EF4444',
-        dark: '#1F2937',
-        light: '#F9FAFB',
+        primary: '#10b981',
+        secondary: '#6366f1',
+        danger: '#ef4444',
+        success: '#16a34a',
+        warning: '#f59e0b',
+        info: '#3b82f6',
+      },
+      spacing: {
+        safe: 'env(safe-area-inset-bottom)',
       },
     },
   },

@@ -1,90 +1,112 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useUIStore } from '../../stores/uiStore';
 import {
-  Home,
-  Video,
-  BookOpen,
-  FileText,
   BarChart3,
+  BookOpen,
+  Briefcase,
+  FileText,
+  Gamepad2,
+  Home,
+  Zap,
+  Users,
+  Trophy,
+  Target,
+  Clock,
+  HelpCircle,
   ChevronDown,
-  Menu,
-  X,
 } from 'lucide-react';
-import { clsx } from 'clsx';
+import '../../styles/components/sidebar.css';
 
 const Sidebar = () => {
-  const [isOpen, setIsOpen] = useState(true);
+  const navigate = useNavigate();
   const location = useLocation();
+  const { sidebarOpen } = useUIStore();
+  const [expandedMenu, setExpandedMenu] = useState(null);
 
   const menuItems = [
-    { icon: Home, label: 'Dashboard', path: '/dashboard' },
-    { icon: Video, label: 'Interviews', path: '/interviews' },
-    { icon: BookOpen, label: 'Practice', path: '/practice' },
-    { icon: FileText, label: 'Resume Builder', path: '/resume' },
-    { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+    {
+      id: 'main',
+      label: 'Main',
+      items: [
+        { icon: Home, label: 'Dashboard', path: '/dashboard' },
+        { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+      ],
+    },
+    {
+      id: 'learning',
+      label: 'Learning',
+      items: [
+        { icon: Zap, label: 'Interviews', path: '/interviews' },
+        { icon: Target, label: 'Aptitude', path: '/aptitude' },
+        { icon: Users, label: 'Soft Skills', path: '/softskills' },
+        { icon: Gamepad2, label: 'Games', path: '/games' },
+        { icon: BookOpen, label: 'HR Coach', path: '/hrcoach' },
+      ],
+    },
+    {
+      id: 'tools',
+      label: 'Tools',
+      items: [
+        { icon: FileText, label: 'Resume', path: '/resume' },
+        { icon: Briefcase, label: 'Dream Company', path: '/dream-company' },
+        { icon: Trophy, label: 'Placement Drives', path: '/placement-drives' },
+        { icon: Clock, label: 'Time Machine', path: '/time-machine' },
+      ],
+    },
+    {
+      id: 'resources',
+      label: 'Resources',
+      items: [
+        { icon: BookOpen, label: 'Learning Hub', path: '/resources' },
+        { icon: HelpCircle, label: 'Help', path: '/help' },
+      ],
+    },
   ];
 
   const isActive = (path) => location.pathname === path;
 
+  const toggleMenu = (menuId) => {
+    setExpandedMenu(expandedMenu === menuId ? null : menuId);
+  };
+
   return (
-    <>
-      {/* Mobile Menu Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-4 left-4 z-50 md:hidden bg-blue-600 text-white p-2 rounded-lg"
-      >
-        {isOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
+    <aside className={`sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
+      <div className="sidebar-content">
+        {menuItems.map((section) => (
+          <div key={section.id} className="sidebar-section">
+            <div className="sidebar-section-title">{section.label}</div>
 
-      {/* Sidebar */}
-      <aside
-        className={clsx(
-          'bg-dark text-white transition-all duration-300 fixed md:relative z-40 h-screen',
-          isOpen ? 'w-64' : 'w-0 md:w-64'
-        )}
-      >
-        <div className="p-6 border-b border-gray-700">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-            Interview.AI
-          </h1>
-        </div>
-
-        <nav className="p-4 space-y-2">
-          {menuItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={clsx(
-                'flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200',
-                isActive(item.path)
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                  : 'text-gray-300 hover:bg-gray-800'
-              )}
-            >
-              <item.icon size={20} />
-              <span className="font-semibold">{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className="absolute bottom-6 left-6 right-6">
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-4 text-center">
-            <p className="text-sm font-semibold mb-2">Ready to Practice?</p>
-            <button className="w-full bg-white text-blue-600 font-bold py-2 rounded-lg hover:bg-gray-100 transition">
-              Start Now
-            </button>
+            <ul className="sidebar-menu">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
+                    <button
+                      className={`sidebar-item ${isActive(item.path) ? 'active' : ''}`}
+                      onClick={() => navigate(item.path)}
+                      title={item.label}
+                    >
+                      <Icon size={20} className="sidebar-item-icon" />
+                      <span className="sidebar-item-label">{item.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-      </aside>
+        ))}
+      </div>
 
-      {/* Mobile Overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 md:hidden z-30"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-    </>
+      {/* Sidebar Footer */}
+      <div className="sidebar-footer">
+        <div className="sidebar-promo">
+          <h4>Upgrade to Pro</h4>
+          <p>Unlock unlimited interviews and features</p>
+          <button className="upgrade-btn">Upgrade Now</button>
+        </div>
+      </div>
+    </aside>
   );
 };
 

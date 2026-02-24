@@ -1,152 +1,220 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Card from '../../components/ui/Card';
+import api from '../../services/api';
+import useForm from '../../hooks/useForm';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import api from '../../services/api';
-import toast from 'react-hot-toast';
+import Select from '../../components/ui/Select';
+import Card from '../../components/ui/Card';
+import { Plus, ArrowRight } from 'lucide-react';
+import '../../styles/pages/create-interview.css';
 
 const CreateInterview = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    company: '',
-    position: '',
-    date: '',
-    time: '',
-    difficulty: 'medium',
-    description: '',
-    interviewType: 'technical',
-  });
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [interviewers, setInterviewers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const validateForm = () => {
-    const newErrors = {};
-    if (!formData.company) newErrors.company = 'Company name is required';
-    if (!formData.position) newErrors.position = 'Position is required';
-    if (!formData.date) newErrors.date = 'Interview date is required';
-    if (!formData.time) newErrors.time = 'Interview time is required';
-    return newErrors;
-  };
+  useEffect(() => {
+    const fetchInterviewers = async () => {
+      try {
+        const res = await api.get('/interviewers');
+        setInterviewers(res.data.data || []);
+      } catch (error) {
+        console.error('Error fetching interviewers:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const newErrors = validateForm();
+    fetchInterviewers();
+  }, []);
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
+  const { values, errors, touched, isSubmitting, handleChange, handleBlur, handleSubmit } =
+    useForm(
+      {
+        interviewer: '',
+        company: '',
+        position: '',
+        objective: 'General Interview Practice',
+        durationMinutes: 15,
+        interviewType: 'general',
+      },
+      async (formValues) => {
+        try {
+          const res = await api.post('/interviews', formValues);
+          navigate(`/interviews/${res.data.data._id}`);
+        } catch (error) {
+          console.error('Error creating interview:', error);
+        }
+      },
+      (values) => {
+        const formErrors = {};
 
-    setIsLoading(true);
-    try {
-      const response = await api.post('/interviews', formData);
-      toast.success('Interview created successfully!');
-      navigate(`/interviews/${response.data.data._id}`);
-    } catch (error) {
-      toast.error('Failed to create interview');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        if (!values.interviewer) {
+          formErrors.interviewer = 'Please select an interviewer';
+        }
+
+        if (!values.interviewType) {
+          formErrors.interviewType = 'Please select interview type';
+        }
+
+        return formErrors;
+      }
+    );
+
+  if (loading) {
+    return <div className="create-interview-loading">Loading interviewers...</div>;
+  }
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-dark mb-2">Schedule Interview</h1>
-        <p className="text-gray-600">Set up a new interview session</p>
+    <div className="create-interview-container">
+      <div className="create-interview-header">
+        <h1>Start Your Interview</h1>
+        <p>Configure and begin your personalized mock interview session</p>
       </div>
 
-      <Card>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Company & Position */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Company Name"
-              placeholder="e.g., Google"
-              value={formData.company}
-              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-              error={errors.company}
-              required
-            />
-            <Input
-              label="Position"
-              placeholder="e.g., Senior Developer"
-              value={formData.position}
-              onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-              error={errors.position}
-              required
-            />
-          </div>
+      <div className="create-interview-content">
+        <form onSubmit={handleSubmit} className="interview-form">
+          {/* Interviewer Selection */}
+          <div className="form-section">
+            <h2>Select Your Interviewer</h2>
+            <p className="section-description">
+              Choose an AI interviewer with unique personality traits
+            </p>
 
-          {/* Date & Time */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Interview Date"
-              type="date"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              error={errors.date}
-              required
-            />
-            <Input
-              label="Interview Time"
-              type="time"
-              value={formData.time}
-              onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-              error={errors.time}
-              required
-            />
-          </div>
+            <div className="interviewers-grid">
+              {interviewers.map((interviewer) => (
+                <label
+                  key={interviewer._id}
+                  className={`interviewer-card ${
+                    values.interviewer === interviewer._id ? 'selected' : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="interviewer"
+                    value={interviewer._id}
+                    checked={values.interviewer === interviewer._id}
+                    onChange={handleChange}
+                    style={{ display: 'none' }}
+                  />
 
-          {/* Difficulty & Type */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-dark mb-2">
-                Difficulty Level
-              </label>
-              <select
-                value={formData.difficulty}
-                onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
-              >
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
+                  <div className="card-content">
+                    <img
+                      src={interviewer.image || 'https://via.placeholder.com/80'}
+                      alt={interviewer.name}
+                      className="interviewer-image"
+                    />
+                    <h3>{interviewer.name}</h3>
+                    <p className="interviewer-description">
+                      {interviewer.description}
+                    </p>
+
+                    <div className="personality-traits">
+                      <div className="trait">
+                        <span className="trait-label">Rapport</span>
+                        <div className="trait-bar">
+                          <div
+                            className="trait-fill"
+                            style={{
+                              width: `${interviewer.stats?.rapport * 10 || 50}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </div>
+                      <div className="trait">
+                        <span className="trait-label">Empathy</span>
+                        <div className="trait-bar">
+                          <div
+                            className="trait-fill"
+                            style={{
+                              width: `${interviewer.stats?.empathy * 10 || 50}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </label>
+              ))}
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-dark mb-2">
-                Interview Type
-              </label>
-              <select
-                value={formData.interviewType}
-                onChange={(e) => setFormData({ ...formData, interviewType: e.target.value })}
-                className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
-              >
-                <option value="technical">Technical</option>
-                <option value="behavioral">Behavioral</option>
-                <option value="system-design">System Design</option>
-              </select>
+
+            {errors.interviewer && (
+              <p className="error-message">{errors.interviewer}</p>
+            )}
+          </div>
+
+          {/* Interview Details */}
+          <div className="form-section">
+            <h2>Interview Details</h2>
+
+            <div className="form-row">
+              <Input
+                label="Company (Optional)"
+                name="company"
+                value={values.company}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="e.g., Google, Amazon, Microsoft"
+              />
+              <Input
+                label="Position (Optional)"
+                name="position"
+                value={values.position}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="e.g., Software Engineer, Product Manager"
+              />
+            </div>
+
+            <div className="form-row">
+              <Select
+                label="Interview Type"
+                name="interviewType"
+                value={values.interviewType}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                options={[
+                  { value: 'general', label: 'General' },
+                  { value: 'technical', label: 'Technical' },
+                  { value: 'behavioral', label: 'Behavioral' },
+                  { value: 'hr', label: 'HR' },
+                  { value: 'system-design', label: 'System Design' },
+                ]}
+                error={touched.interviewType && errors.interviewType}
+                required
+              />
+              <Select
+                label="Duration"
+                name="durationMinutes"
+                value={values.durationMinutes}
+                onChange={handleChange}
+                options={[
+                  { value: 5, label: '5 minutes' },
+                  { value: 10, label: '10 minutes' },
+                  { value: 15, label: '15 minutes (Recommended)' },
+                  { value: 20, label: '20 minutes' },
+                  { value: 30, label: '30 minutes' },
+                ]}
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Interview Objective</label>
+              <textarea
+                name="objective"
+                value={values.objective}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                rows="4"
+                placeholder="What do you want to focus on in this interview? (Optional)"
+                className="form-textarea"
+              />
             </div>
           </div>
 
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-semibold text-dark mb-2">
-              Description
-            </label>
-            <textarea
-              rows="4"
-              placeholder="Add any notes or topics to focus on..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex gap-4 justify-end">
+          {/* Action Buttons */}
+          <div className="form-actions">
             <Button
               type="button"
               variant="outline"
@@ -156,14 +224,60 @@ const CreateInterview = () => {
             </Button>
             <Button
               type="submit"
-              variant="primary"
-              isLoading={isLoading}
+              disabled={isSubmitting || !values.interviewer}
+              loading={isSubmitting}
             >
-              Create Interview
+              {isSubmitting ? 'Starting Interview...' : 'Start Interview'}
+              <ArrowRight size={20} />
             </Button>
           </div>
         </form>
-      </Card>
+
+        {/* Info Sidebar */}
+        <div className="info-sidebar">
+          <Card padding="lg">
+            <h3>💡 Pro Tips</h3>
+            <ul className="tips-list">
+              <li>Choose an interviewer based on your needs</li>
+              <li>Set clear interview objectives</li>
+              <li>Use longer durations for comprehensive practice</li>
+              <li>Find a quiet, well-lit space</li>
+              <li>Have a pen and paper ready</li>
+              <li>Review feedback after each interview</li>
+            </ul>
+          </Card>
+
+          <Card padding="lg">
+            <h3>⏱️ Time Recommendations</h3>
+            <ul className="tips-list">
+              <li>
+                <strong>Quick (5 min):</strong> Practice specific answers
+              </li>
+              <li>
+                <strong>Standard (15 min):</strong> Full interview simulation
+              </li>
+              <li>
+                <strong>Full (30 min):</strong> Complete preparation
+              </li>
+            </ul>
+          </Card>
+
+          <Card padding="lg">
+            <h3>🎯 Interview Types</h3>
+            <ul className="tips-list">
+              <li>
+                <strong>Technical:</strong> Code & algorithm questions
+              </li>
+              <li>
+                <strong>Behavioral:</strong> STAR method questions
+              </li>
+              <li>
+                <strong>HR:</strong> HR-specific questions
+              </li>
+            </ul>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 };

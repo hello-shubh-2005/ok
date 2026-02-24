@@ -9,7 +9,7 @@ export const API_ROUTES = {
 
 export const JWT_CONFIG = {
   EXPIRY: process.env.JWT_EXPIRE || '7d',
-  SECRET: process.env.JWT_SECRET || 'default-secret-key',
+  SECRET: process.env.JWT_SECRET || 'Shubham2005',
 };
 
 export const RESPONSE_MESSAGES = {

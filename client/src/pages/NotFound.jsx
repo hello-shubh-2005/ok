@@ -1,17 +1,42 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
+import { Home, ArrowLeft } from 'lucide-react';
+import '../styles/pages/not-found.css';
 
 const NotFound = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-      <div className="text-center text-white">
-        <h1 className="text-9xl font-bold mb-4">404</h1>
-        <p className="text-2xl mb-8">Page Not Found</p>
-        <Link to="/">
-          <Button variant="primary" size="lg">
+    <div className="not-found-container">
+      <div className="not-found-content">
+        <div className="error-code">404</div>
+        <h1>Page Not Found</h1>
+        <p>Oops! The page you're looking for doesn't exist.</p>
+
+        <div className="error-actions">
+          <Button
+            onClick={() => navigate(-1)}
+            icon={ArrowLeft}
+            variant="outline"
+          >
+            Go Back
+          </Button>
+          <Button
+            onClick={() => navigate('/dashboard')}
+            icon={Home}
+          >
             Go Home
           </Button>
-        </Link>
+        </div>
+
+        <div className="error-illustration">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="90" fill="var(--primary-very-light)" />
+            <circle cx="70" cy="80" r="8" fill="var(--primary)" />
+            <circle cx="130" cy="80" r="8" fill="var(--primary)" />
+            <path d="M 70 120 Q 100 140 130 120" stroke="var(--primary)" strokeWidth="4" fill="none" />
+          </svg>
+        </div>
       </div>
     </div>
   );

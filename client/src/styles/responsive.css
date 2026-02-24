@@ -1,0 +1,240 @@
+/* Tablets (768px - 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --spacing-lg: 1.25rem;
+    --spacing-xl: 1.5rem;
+  }
+
+  .container {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .btn {
+    padding: 0.65rem 1.25rem;
+  }
+}
+
+/* Mobile Devices (640px - 768px) */
+@media (max-width: 768px) {
+  :root {
+    --spacing-md: 0.75rem;
+    --spacing-lg: 1rem;
+    --spacing-xl: 1.25rem;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+  }
+
+  .container {
+    padding: 0.75rem;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+
+  .btn {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  /* Modals */
+  .modal-lg,
+  .modal-md {
+    width: 95%;
+    max-width: 95%;
+  }
+
+  /* Tables */
+  table {
+    font-size: 0.85rem;
+  }
+
+  /* Forms */
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Small Phones (480px - 640px) */
+@media (max-width: 640px) {
+  body {
+    font-size: 13px;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+  }
+
+  .container {
+    padding: 0.5rem;
+  }
+
+  .section-spacing {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .hide-small {
+    display: none !important;
+  }
+
+  /* Navigation */
+  .navbar-search {
+    display: none;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 0.75rem;
+  }
+
+  .btn-group {
+    flex-direction: column;
+  }
+
+  /* Cards */
+  .card {
+    padding: 1rem;
+  }
+
+  /* Grids */
+  .features-grid,
+  .stats-grid,
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Extra Small (< 480px) */
+@media (max-width: 480px) {
+  body {
+    font-size: 12px;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+  }
+
+  .section {
+    padding: 0.75rem;
+  }
+
+  .container {
+    padding: 0.5rem;
+  }
+
+  /* Typography */
+  p {
+    line-height: 1.4;
+  }
+
+  /* Spacing */
+  .margin-top,
+  .margin-bottom {
+    margin: 0.5rem 0;
+  }
+
+  /* Modal */
+  .modal {
+    max-width: 100%;
+    margin: auto;
+  }
+
+  /* Forms */
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  /* Buttons */
+  .btn {
+    min-height: 44px; /* Touch target size */
+  }
+
+  /* Navigation */
+  .navbar-logo h2 {
+    display: none;
+  }
+}
+
+/* Landscape Orientation */
+@media (max-height: 600px) and (orientation: landscape) {
+  .navbar {
+    padding: 0.5rem;
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
+
+  .section {
+    padding: 1rem;
+  }
+}
+
+/* Print Styles */
+@media print {
+  body {
+    background: white;
+  }
+
+  .navbar,
+  .sidebar,
+  .footer,
+  .no-print {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .card {
+    page-break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
+
+/* High DPI Devices */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

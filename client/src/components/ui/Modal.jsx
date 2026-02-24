@@ -1,42 +1,76 @@
-import { X } from 'lucide-react';
+import { forwardRef, useEffect } from 'react';
 import { clsx } from 'clsx';
+import { X } from 'lucide-react';
+import '../../styles/components/modal.css';
 
-const Modal = ({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
-  size = 'md' 
-}) => {
-  if (!isOpen) return null;
+const Modal = forwardRef(
+  (
+    {
+      isOpen = false,
+      onClose,
+      title,
+      children,
+      footer,
+      size = 'md',
+      closeButton = true,
+      className,
+    },
+    ref
+  ) => {
+    useEffect(() => {
+      if (isOpen) {
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = 'unset';
+      }
 
-  const sizes = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-  };
+      return () => {
+        document.body.style.overflow = 'unset';
+      };
+    }, [isOpen]);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
-        className="absolute inset-0 bg-black bg-opacity-50"
-        onClick={onClose}
-      />
-      <div className={clsx('relative bg-white rounded-xl shadow-lg p-6', sizes[size])}>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-dark">{title}</h2>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-gray-100 rounded-lg transition"
-          >
-            <X size={20} />
-          </button>
+    if (!isOpen) return null;
+
+    return (
+      <>
+        <div className="modal-overlay" onClick={onClose}></div>
+        <div
+          ref={ref}
+          className={clsx(
+            'modal',
+            `modal-${size}`,
+            className
+          )}
+          role="dialog"
+          aria-modal="true"
+        >
+          {/* Header */}
+          {title && (
+            <div className="modal-header">
+              <h2 className="modal-title">{title}</h2>
+              {closeButton && (
+                <button
+                  className="modal-close-btn"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                >
+                  <X size={24} />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Body */}
+          <div className="modal-body">{children}</div>
+
+          {/* Footer */}
+          {footer && <div className="modal-footer">{footer}</div>}
         </div>
-        {children}
-      </div>
-    </div>
-  );
-};
+      </>
+    );
+  }
+);
+
+Modal.displayName = 'Modal';
 
 export default Modal;

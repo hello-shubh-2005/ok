@@ -1,186 +1,279 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Mic, StopCircle, Play, Volume2 } from 'lucide-react';
-import Card from '../../components/ui/Card';
+import { useState, useEffect, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import api from '../../services/api';
 import Button from '../../components/ui/Button';
-import Badge from '../../components/ui/Badge';
+import Modal from '../../components/ui/Modal';
+import { Mic, MicOff, Video, VideoOff, Phone, Clock, AlertCircle } from 'lucide-react';
+import '../../styles/pages/interview-session.css';
 
 const InterviewSession = () => {
-  const { id } = useParams();
+  const { interviewId } = useParams();
+  const navigate = useNavigate();
+  const [interview, setInterview] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [isCameraOn, setIsCameraOn] = useState(true);
+  const [isMicOn, setIsMicOn] = useState(true);
+  const [timeElapsed, setTimeElapsed] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [transcript, setTranscript] = useState('');
+  const [showWarning, setShowWarning] = useState(false);
+  const [isEnded, setIsEnded] = useState(false);
+  const videoRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const timerRef = useRef(null);
 
-  const questions = [
-    {
-      id: 1,
-      text: 'Tell us about yourself and your background.',
-      category: 'Behavioral',
-      duration: 60,
-    },
-    {
-      id: 2,
-      text: 'What are your strengths and weaknesses?',
-      category: 'Behavioral',
-      duration: 60,
-    },
-    {
-      id: 3,
-      text: 'Write code to reverse a string.',
-      category: 'Technical',
-      duration: 300,
-    },
-  ];
+  useEffect(() => {
+    const fetchInterview = async () => {
+      try {
+        const res = await api.get(`/interviews/${interviewId}`);
+        setInterview(res.data.data);
+        startCamera();
+        startTimer();
+      } catch (error) {
+        console.error('Error fetching interview:', error);
+      }
+    };
 
-  const currentQuestion = questions[currentQuestionIndex];
+    fetchInterview();
 
-  const handleStartRecording = () => {
-    setIsRecording(true);
-    // TODO: Implement actual recording logic
-  };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (videoRef.current?.srcObject) {
+        videoRef.current.srcObject.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [interviewId]);
 
-  const handleStopRecording = () => {
-    setIsRecording(false);
-    // TODO: Save recording
-  };
-
-  const handleNextQuestion = () => {
-    if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setTimeLeft(questions[currentQuestionIndex + 1].duration);
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setShowWarning(true);
     }
   };
 
+  const startTimer = () => {
+    timerRef.current = setInterval(() => {
+      setTimeElapsed((prev) => prev + 1);
+    }, 1000);
+  };
+
+  const toggleCamera = () => {
+    if (videoRef.current?.srcObject) {
+      const videoTracks = videoRef.current.srcObject.getVideoTracks();
+      videoTracks.forEach(track => (track.enabled = !track.enabled));
+      setIsCameraOn(!isCameraOn);
+    }
+  };
+
+  const toggleMicrophone = () => {
+    if (videoRef.current?.srcObject) {
+      const audioTracks = videoRef.current.srcObject.getAudioTracks();
+      audioTracks.forEach(track => (track.enabled = !track.enabled));
+      setIsMicOn(!isMicOn);
+    }
+  };
+
+  const toggleRecording = () => {
+    if (!isRecording) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = videoRef.current?.videoWidth || 640;
+      canvas.height = videoRef.current?.videoHeight || 480;
+
+      const stream = videoRef.current?.srcObject;
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      const chunks = [];
+      mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        console.log('Recording saved:', blob);
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+    } else {
+      mediaRecorderRef.current?.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const handleEndInterview = async () => {
+    try {
+      await api.post(`/interviews/${interviewId}/analyze`, {
+        transcription: transcript,
+        duration: timeElapsed,
+      });
+
+      setIsEnded(true);
+      setTimeout(() => {
+        navigate(`/interviews/${interviewId}/results`);
+      }, 2000);
+    } catch (error) {
+      console.error('Error ending interview:', error);
+    }
+  };
+
+  const formatTime = (seconds) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hrs.toString().padStart(2, '0')}:${mins
+      .toString()
+      .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  if (!interview) {
+    return <div className="interview-loading">Loading interview...</div>;
+  }
+
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      {/* Timer & Progress */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <Card className="text-center">
-          <p className="text-gray-600 text-sm mb-2">Time Remaining</p>
-          <p className="text-4xl font-bold text-blue-600">
-            {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
-          </p>
-        </Card>
+    <div className="interview-session-container">
+      {/* Header */}
+      <div className="interview-header">
+        <div className="interview-title">
+          <h1>{interview.company || 'Mock Interview'}</h1>
+          <p>{interview.position || interview.interviewType}</p>
+        </div>
 
-        <Card className="text-center">
-          <p className="text-gray-600 text-sm mb-2">Question</p>
-          <p className="text-4xl font-bold text-purple-600">
-            {currentQuestionIndex + 1} / {questions.length}
-          </p>
-        </Card>
-
-        <Card className="text-center">
-          <p className="text-gray-600 text-sm mb-2">Status</p>
-          <Badge variant={isRecording ? 'danger' : 'warning'} size="lg">
-            {isRecording ? 'Recording...' : 'Ready'}
-          </Badge>
-        </Card>
+        <div className="interview-timer">
+          <Clock size={24} />
+          <span>{formatTime(timeElapsed)}</span>
+        </div>
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Question Display */}
-        <div className="lg:col-span-2">
-          <Card>
-            <div className="mb-6">
-              <Badge variant="secondary">{currentQuestion.category}</Badge>
-              <h2 className="text-2xl font-bold text-dark mt-4 mb-4">
-                {currentQuestion.text}
-              </h2>
-            </div>
+      <div className="interview-content">
+        {/* Video Section */}
+        <div className="interview-video-section">
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            className="interview-video"
+          />
 
-            {/* Recording Controls */}
-            <div className="bg-gray-50 rounded-lg p-6 mb-6">
-              <div className="flex flex-col items-center gap-4">
-                {isRecording && (
-                  <div className="flex items-center gap-2 text-red-600">
-                    <span className="w-3 h-3 bg-red-600 rounded-full animate-pulse" />
-                    <span className="font-semibold">Recording in progress...</span>
-                  </div>
-                )}
-
-                <div className="flex gap-4">
-                  {!isRecording ? (
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      onClick={handleStartRecording}
-                      className="gap-2"
-                    >
-                      <Mic size={20} />
-                      Start Recording
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="danger"
-                      size="lg"
-                      onClick={handleStopRecording}
-                      className="gap-2"
-                    >
-                      <StopCircle size={20} />
-                      Stop Recording
-                    </Button>
-                  )}
-
-                  <Button variant="outline" size="lg" className="gap-2">
-                    <Volume2 size={20} />
-                    Replay Question
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Text Area for Notes */}
-            <textarea
-              rows="6"
-              placeholder="Your answer will be recorded and analyzed..."
-              disabled={!isRecording}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none disabled:bg-gray-100"
-            />
-
-            {/* Navigation */}
-            <div className="flex justify-between mt-6">
-              <Button
-                variant="outline"
-                disabled={currentQuestionIndex === 0}
-                onClick={() => setCurrentQuestionIndex(currentQuestionIndex - 1)}
-              >
-                Previous Question
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleNextQuestion}
-                disabled={currentQuestionIndex === questions.length - 1}
-              >
-                Next Question
-              </Button>
-            </div>
-          </Card>
+          {!isCameraOn && <div className="camera-off-overlay">Camera Off</div>}
         </div>
 
-        {/* Sidebar - Questions List */}
-        <div>
-          <Card>
-            <h3 className="text-lg font-bold text-dark mb-4">Questions</h3>
-            <div className="space-y-2">
-              {questions.map((q, idx) => (
-                <button
-                  key={q.id}
-                  onClick={() => setCurrentQuestionIndex(idx)}
-                  className={`w-full text-left p-3 rounded-lg transition ${
-                    idx === currentQuestionIndex
-                      ? 'bg-blue-100 border-2 border-blue-600'
-                      : 'bg-gray-100 border-2 border-gray-200 hover:bg-gray-200'
-                  }`}
-                >
-                  <p className="font-semibold text-sm">Q{idx + 1}</p>
-                  <p className="text-xs text-gray-600 mt-1 truncate">{q.text}</p>
-                </button>
-              ))}
+        {/* Question Section */}
+        <div className="interview-question-section">
+          <div className="question-container">
+            <h3>Question {currentQuestion + 1}</h3>
+            <p className="question-text">
+              {interview.questions?.[currentQuestion] ||
+                'Please wait for the next question...'}
+            </p>
+
+            <div className="question-info">
+              <p>Speak your answer clearly.</p>
+              <p>You have unlimited time to answer.</p>
             </div>
-          </Card>
+          </div>
+
+          {/* Transcript */}
+          <div className="transcript-section">
+            <h4>Your Response</h4>
+            <textarea
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              placeholder="Your transcription will appear here..."
+              className="transcript-textarea"
+              disabled
+            />
+          </div>
         </div>
       </div>
+
+      {/* Controls */}
+      <div className="interview-controls">
+        <div className="control-buttons">
+          <Button
+            variant={isMicOn ? 'primary' : 'danger'}
+            size="md"
+            onClick={toggleMicrophone}
+            icon={isMicOn ? Mic : MicOff}
+          >
+            {isMicOn ? 'Mic On' : 'Mic Off'}
+          </Button>
+
+          <Button
+            variant={isCameraOn ? 'primary' : 'danger'}
+            size="md"
+            onClick={toggleCamera}
+            icon={isCameraOn ? Video : VideoOff}
+          >
+            {isCameraOn ? 'Camera On' : 'Camera Off'}
+          </Button>
+
+          <Button
+            variant={isRecording ? 'danger' : 'primary'}
+            size="md"
+            onClick={toggleRecording}
+          >
+            {isRecording ? 'Stop Recording' : 'Start Recording'}
+          </Button>
+        </div>
+
+        <div className="navigation-buttons">
+          {currentQuestion > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => setCurrentQuestion(currentQuestion - 1)}
+            >
+              Previous
+            </Button>
+          )}
+
+          {currentQuestion < (interview.questions?.length || 1) - 1 ? (
+            <Button
+              variant="primary"
+              onClick={() => setCurrentQuestion(currentQuestion + 1)}
+            >
+              Next Question
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={handleEndInterview}
+              icon={Phone}
+            >
+              End Interview
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Warning Modal */}
+      <Modal isOpen={showWarning} onClose={() => setShowWarning(false)} title="Camera Access Required">
+        <div className="modal-warning">
+          <AlertCircle size={48} color="var(--warning)" />
+          <p>We couldn't access your camera or microphone.</p>
+          <p>Please ensure you've granted the necessary permissions.</p>
+        </div>
+      </Modal>
+
+      {/* End Interview Modal */}
+      <Modal
+        isOpen={isEnded}
+        onClose={() => {}}
+        title="Interview Completed"
+      >
+        <div className="modal-success">
+          <div className="success-icon">✓</div>
+          <p>Your interview has been submitted for analysis.</p>
+          <p>Redirecting to results...</p>
+        </div>
+      </Modal>
     </div>
   );
 };

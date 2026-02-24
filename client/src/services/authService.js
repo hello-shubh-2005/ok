@@ -1,39 +1,12 @@
 import api from './api';
 
-const authService = {
-  register: async (name, email, password) => {
-    const response = await api.post('/auth/register', { name, email, password });
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-    }
-    return response.data;
-  },
-
-  login: async (email, password) => {
-    const response = await api.post('/auth/login', { email, password });
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-    }
-    return response.data;
-  },
-
+export const authService = {
+  register: (data) => api.post('/auth/register', data),
+  login: (email, password) => api.post('/auth/login', { email, password }),
+  getProfile: () => api.get('/auth/profile'),
   logout: () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('user');
-  },
-
-  getCurrentUser: () => {
-    return JSON.parse(localStorage.getItem('user'));
-  },
-
-  getToken: () => {
-    return localStorage.getItem('authToken');
-  },
-
-  isAuthenticated: () => {
-    return !!localStorage.getItem('authToken');
+    localStorage.removeItem('token');
+    return Promise.resolve();
   },
 };
 

@@ -1,29 +1,16 @@
 import express from 'express';
+import * as interviewerController from '../controllers/interviewerController.js';
 import { authenticate } from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.get('/', authenticate, (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'Get interviews endpoint',
-    data: []
-  });
-});
+// Public routes
+router.get('/', interviewerController.getAllInterviewers);
+router.get('/:interviewerId', interviewerController.getInterviewerDetail);
+router.get('/specialty/:specialty', interviewerController.getInterviewersBySpecialty);
 
-router.post('/', authenticate, (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'Interview created successfully' 
-  });
-});
-
-router.get('/:id', authenticate, (req, res) => {
-  res.json({ 
-    success: true,
-    message: 'Get interview by ID',
-    id: req.params.id
-  });
-});
+// Protected routes
+router.use(authenticate);
+router.post('/:interviewerId/rate', interviewerController.rateInterviewer);
 
 export default router;

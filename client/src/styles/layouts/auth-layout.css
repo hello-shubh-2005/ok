@@ -1,0 +1,14 @@
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+}
+
+@media (max-width: 640px) {
+  .auth-layout {
+    align-items: stretch;
+    padding: 1rem;
+  }
+}

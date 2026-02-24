@@ -1,141 +1,321 @@
-import { useState } from 'react';
-import { Edit2, Save } from 'lucide-react';
-import Card from '../components/ui/Card';
+import { useState, useEffect } from 'react';
+import useAuth from '../hooks/useAuth';
+import useForm from '../hooks/useForm';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
-import { useAuthStore } from '../store/authStore';
-import toast from 'react-hot-toast';
+import Select from '../components/ui/Select';
+import Card from '../components/ui/Card';
+import { User, Mail, Phone, MapPin, Briefcase, Award, GraduationCap } from 'lucide-react';
+import '../styles/pages/profile.css';
 
 const Profile = () => {
-  const { user, updateUser } = useAuthStore();
+  const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    location: user?.location || '',
-    bio: user?.bio || '',
-  });
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSave = async () => {
-    try {
-      // TODO: Call API to update profile
-      updateUser({
-        ...user,
-        ...formData,
-      });
-      setIsEditing(false);
-      toast.success('Profile updated successfully!');
-    } catch (error) {
-      toast.error('Failed to update profile');
-    }
-  };
+  const { values, errors, touched, isSubmitting, handleChange, handleBlur, handleSubmit, resetForm } =
+    useForm(
+      {
+        name: user?.name || '',
+        email: user?.email || '',
+        phone: user?.phone || '',
+        location: user?.location || '',
+        degree: user?.degree || '',
+        branch: user?.branch || '',
+        cgpa: user?.cgpa || '',
+        yearOfPassing: user?.yearOfPassing || '',
+        linkedinUrl: user?.linkedinUrl || '',
+        githubUrl: user?.githubUrl || '',
+        bio: user?.bio || '',
+      },
+      async (formValues) => {
+        try {
+          // Call API to update profile
+          setSuccess('Profile updated successfully!');
+          setIsEditing(false);
+          setError('');
+        } catch (err) {
+          setError(err.message);
+        }
+      },
+      (values) => {
+        const formErrors = {};
+        return formErrors;
+      }
+    );
+
+  if (!user) {
+    return <div>Loading...</div>;
+  }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-dark">My Profile</h1>
-          <p className="text-gray-600">Manage your account information</p>
-        </div>
-        <Button
-          variant={isEditing ? 'success' : 'primary'}
-          className="gap-2"
-          onClick={() => {
-            if (isEditing) {
-              handleSave();
-            } else {
-              setIsEditing(true);
-            }
-          }}
-        >
-          {isEditing ? (
-            <>
-              <Save size={20} />
-              Save Changes
-            </>
-          ) : (
-            <>
-              <Edit2 size={20} />
-              Edit Profile
-            </>
-          )}
-        </Button>
-      </div>
+    <div className="profile-container">
+      <div className="profile-header">
+        <div className="profile-cover"></div>
 
-      {/* Profile Card */}
-      <Card className="mb-6">
-        {/* Avatar */}
-        <div className="flex items-center gap-6 mb-8 pb-8 border-b">
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-            {user?.name?.[0] || 'U'}
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold text-dark">{user?.name}</h2>
-            <p className="text-gray-600">{user?.email}</p>
-          </div>
-        </div>
-
-        {/* Form */}
-        <div className="space-y-4">
-          <Input
-            label="Full Name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            disabled={!isEditing}
-          />
-
-          <Input
-            label="Email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            disabled={!isEditing}
-          />
-
-          <Input
-            label="Phone"
-            type="tel"
-            value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
-            }
-            disabled={!isEditing}
-          />
-
-          <Input
-            label="Location"
-            value={formData.location}
-            onChange={(e) =>
-              setFormData({ ...formData, location: e.target.value })
-            }
-            disabled={!isEditing}
-          />
-
-          <div>
-            <label className="block text-sm font-semibold text-dark mb-2">
-              Bio
-            </label>
-            <textarea
-              rows="4"
-              value={formData.bio}
-              onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              disabled={!isEditing}
-              className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none disabled:bg-gray-100"
+        <div className="profile-info">
+          <div className="profile-avatar">
+            <img
+              src={user.avatar || 'https://via.placeholder.com/120'}
+              alt={user.name}
             />
           </div>
-        </div>
-      </Card>
 
-      {/* Danger Zone */}
-      <Card className="border-2 border-red-200">
-        <h3 className="text-lg font-bold text-red-600 mb-4">Danger Zone</h3>
-        <p className="text-gray-600 mb-4">
-          These actions are irreversible. Please be careful.
-        </p>
-        <Button variant="danger">Delete Account</Button>
-      </Card>
+          <div className="profile-details">
+            <h1>{user.name}</h1>
+            <p className="profile-email">{user.email}</p>
+            <p className="profile-bio">{user.bio || 'No bio added yet'}</p>
+
+            {!isEditing && (
+              <Button
+                onClick={() => setIsEditing(true)}
+                className="edit-profile-btn"
+              >
+                Edit Profile
+              </Button>
+            )}
+          </div>
+
+          <div className="profile-stats">
+            <div className="stat-item">
+              <span className="stat-value">{user.stats?.totalInterviews || 0}</span>
+              <span className="stat-label">Interviews</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-value">{user.stats?.averageScore || 0}%</span>
+              <span className="stat-label">Avg Score</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-value">{user.profileCompletion}%</span>
+              <span className="stat-label">Complete</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="profile-content">
+        {success && <div className="success-message">{success}</div>}
+        {error && <div className="error-message">{error}</div>}
+
+        {isEditing ? (
+          <Card padding="lg">
+            <h2>Edit Profile</h2>
+
+            <form onSubmit={handleSubmit} className="profile-form">
+              <div className="form-row">
+                <Input
+                  label="Full Name"
+                  name="name"
+                  value={values.name}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  disabled
+                />
+                <Input
+                  label="Email"
+                  name="email"
+                  value={values.email}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  disabled
+                />
+              </div>
+
+              <div className="form-row">
+                <Input
+                  label="Phone Number"
+                  name="phone"
+                  value={values.phone}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  icon={Phone}
+                  placeholder="+91 XXXXXXXXXX"
+                />
+                <Input
+                  label="Location"
+                  name="location"
+                  value={values.location}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  icon={MapPin}
+                  placeholder="City, Country"
+                />
+              </div>
+
+              <div className="form-section">
+                <h3>Education Details</h3>
+
+                <div className="form-row">
+                  <Input
+                    label="Degree"
+                    name="degree"
+                    value={values.degree}
+                    onChange={handleChange}
+                    icon={GraduationCap}
+                    placeholder="B.Tech in Computer Science"
+                  />
+                  <Input
+                    label="Branch"
+                    name="branch"
+                    value={values.branch}
+                    onChange={handleChange}
+                    placeholder="Computer Science"
+                  />
+                </div>
+
+                <div className="form-row">
+                  <Input
+                    label="CGPA"
+                    name="cgpa"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    value={values.cgpa}
+                    onChange={handleChange}
+                    placeholder="8.5"
+                  />
+                  <Input
+                    label="Year of Passing"
+                    name="yearOfPassing"
+                    type="number"
+                    value={values.yearOfPassing}
+                    onChange={handleChange}
+                    placeholder="2024"
+                  />
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3>Social Links</h3>
+
+                <div className="form-row">
+                  <Input
+                    label="LinkedIn URL"
+                    name="linkedinUrl"
+                    value={values.linkedinUrl}
+                    onChange={handleChange}
+                    placeholder="https://linkedin.com/in/yourprofile"
+                  />
+                  <Input
+                    label="GitHub URL"
+                    name="githubUrl"
+                    value={values.githubUrl}
+                    onChange={handleChange}
+                    placeholder="https://github.com/yourprofile"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Bio</label>
+                <textarea
+                  name="bio"
+                  value={values.bio}
+                  onChange={handleChange}
+                  placeholder="Tell us about yourself..."
+                  rows="4"
+                  className="profile-textarea"
+                />
+              </div>
+
+              <div className="form-actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditing(false);
+                    resetForm();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                >
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+          </Card>
+        ) : (
+          <div className="profile-sections">
+            {/* Education Section */}
+            <Card padding="lg">
+              <h2>
+                <GraduationCap size={24} />
+                Education
+              </h2>
+              {user.degree ? (
+                <div className="section-content">
+                  <p className="section-text">
+                    <strong>{user.degree}</strong> in {user.branch}
+                  </p>
+                  <p className="section-text">CGPA: {user.cgpa}/10.0</p>
+                  <p className="section-text">Expected: {user.yearOfPassing}</p>
+                </div>
+              ) : (
+                <p className="section-empty">No education details added</p>
+              )}
+            </Card>
+
+            {/* Contact Section */}
+            <Card padding="lg">
+              <h2>
+                <User size={24} />
+                Contact Information
+              </h2>
+              {user.phone || user.location ? (
+                <div className="section-content">
+                  {user.phone && (
+                    <p className="section-text">
+                      <strong>Phone:</strong> {user.phone}
+                    </p>
+                  )}
+                  {user.location && (
+                    <p className="section-text">
+                      <strong>Location:</strong> {user.location}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="section-empty">No contact information added</p>
+              )}
+            </Card>
+
+            {/* Social Links */}
+            <Card padding="lg">
+              <h2>
+                <Award size={24} />
+                Social Links
+              </h2>
+              {user.linkedinUrl || user.githubUrl ? (
+                <div className="section-content">
+                  {user.linkedinUrl && (
+                    <p className="section-text">
+                      <a href={user.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                        LinkedIn Profile
+                      </a>
+                    </p>
+                  )}
+                  {user.githubUrl && (
+                    <p className="section-text">
+                      <a href={user.githubUrl} target="_blank" rel="noopener noreferrer">
+                        GitHub Profile
+                      </a>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="section-empty">No social links added</p>
+              )}
+            </Card>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

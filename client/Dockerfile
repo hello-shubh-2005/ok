@@ -1,24 +1,23 @@
-FROM node:18-alpine AS build
-
+# Build stage
+FROM node:18-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-
-RUN npm install
+RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
 # Production stage
-FROM node:18-alpine
+FROM nginx:alpine
+WORKDIR /usr/share/nginx/html
 
-WORKDIR /app
+# Copy built files
+COPY --from=builder /app/dist .
 
-RUN npm install -g serve
+# Copy nginx config
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-COPY --from=build /app/dist ./dist
+EXPOSE 80
 
-EXPOSE 5173
-
-CMD ["serve", "-s", "dist", "-l", "5173"]
+CMD ["nginx", "-g", "daemon off;"]

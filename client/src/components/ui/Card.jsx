@@ -1,11 +1,23 @@
 import { clsx } from 'clsx';
+import '../../styles/components/card.css';
 
-const Card = ({ children, className, hover = false, ...props }) => {
+const Card = (
+  {
+    children,
+    className,
+    hoverable = false,
+    shadow = 'md',
+    padding = 'md',
+    ...props
+  }
+) => {
   return (
     <div
       className={clsx(
-        'bg-white rounded-xl shadow-sm border border-gray-200 p-6',
-        hover && 'hover:shadow-md transition-shadow duration-200 cursor-pointer',
+        'card',
+        `card-shadow-${shadow}`,
+        `card-padding-${padding}`,
+        hoverable && 'card-hoverable',
         className
       )}
       {...props}

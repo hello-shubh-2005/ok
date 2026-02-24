@@ -1,117 +1,149 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Loader } from 'lucide-react';
-import Input from '../components/ui/Input';
+import { useNavigate } from 'react-router-dom';
+import useForm from '../hooks/useForm';
+import useAuth from '../hooks/useAuth';
 import Button from '../components/ui/Button';
-import Card from '../components/ui/Card';
-import { useAuthStore } from '../store/authStore';
-import toast from 'react-hot-toast';
+import Input from '../components/ui/Input';
+import { Mail, Lock, ArrowRight } from 'lucide-react';
+import '../styles/pages/auth.css';
 
 const Login = () => {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  });
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState({});
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login } = useAuth();
+  const [error, setError] = useState('');
 
-  const validateForm = () => {
-    const newErrors = {};
-    if (!formData.email) newErrors.email = 'Email is required';
-    if (!formData.password) newErrors.password = 'Password is required';
-    return newErrors;
-  };
+  const { values, errors, touched, isSubmitting, handleChange, handleBlur, handleSubmit } =
+    useForm(
+      { email: '', password: '' },
+      async (formValues) => {
+        setError('');
+        const result = await login(formValues.email, formValues.password);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const newErrors = validateForm();
-    
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
+        if (result.success) {
+          navigate('/dashboard');
+        } else {
+          setError(result.error);
+        }
+      },
+      (values) => {
+        const formErrors = {};
 
-    setIsLoading(true);
-    try {
-      // Mock API call
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
+        if (!values.email) {
+          formErrors.email = 'Email is required';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+          formErrors.email = 'Invalid email address';
+        }
 
-      if (response.ok) {
-        const data = await response.json();
-        login(data.user, data.token);
-        toast.success('Login successful!');
-        navigate('/dashboard');
-      } else {
-        toast.error('Invalid credentials');
+        if (!values.password) {
+          formErrors.password = 'Password is required';
+        } else if (values.password.length < 6) {
+          formErrors.password = 'Password must be at least 6 characters';
+        }
+
+        return formErrors;
       }
-    } catch (error) {
-      toast.error('An error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <Card>
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-dark mb-2">Interview.AI</h1>
-            <p className="text-gray-600">Master interviews with AI coaching</p>
+    <div className="auth-container">
+      <div className="auth-background">
+        <div className="bg-circle circle-1"></div>
+        <div className="bg-circle circle-2"></div>
+        <div className="bg-circle circle-3"></div>
+      </div>
+
+      <div className="auth-wrapper">
+        {/* Left Section - Branding */}
+        <div className="auth-branding">
+          <div className="auth-logo">
+            <span>📚</span>
           </div>
+          <h1>Interview.AI</h1>
+          <p>Master your interviews with AI-powered practice</p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="Email Address"
-              type="email"
-              placeholder="you@example.com"
-              icon={Mail}
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              error={errors.email}
-            />
+          <div className="auth-features">
+            <div className="feature">
+              <span className="feature-icon">🎯</span>
+              <p>Real-time AI Interviews</p>
+            </div>
+            <div className="feature">
+              <span className="feature-icon">📊</span>
+              <p>Detailed Analytics</p>
+            </div>
+            <div className="feature">
+              <span className="feature-icon">🏆</span>
+              <p>Track Your Progress</p>
+            </div>
+          </div>
+        </div>
 
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              icon={Lock}
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              error={errors.password}
-            />
+        {/* Right Section - Form */}
+        <div className="auth-form-section">
+          <div className="auth-form-wrapper">
+            <h2>Welcome Back</h2>
+            <p>Sign in to continue your interview preparation</p>
+
+            {error && <div className="auth-error">{error}</div>}
+
+            <form onSubmit={handleSubmit} className="auth-form">
+              <Input
+                label="Email Address"
+                type="email"
+                name="email"
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="you@example.com"
+                icon={Mail}
+                error={touched.email && errors.email}
+                required
+              />
+
+              <Input
+                label="Password"
+                type="password"
+                name="password"
+                value={values.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="••••••••"
+                icon={Lock}
+                error={touched.password && errors.password}
+                required
+              />
+
+              <div className="auth-form-footer">
+                <a href="#" className="forgot-password">
+                  Forgot Password?
+                </a>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                loading={isSubmitting}
+                fullWidth
+                className="auth-submit-btn"
+              >
+                Sign In
+                <ArrowRight size={20} />
+              </Button>
+            </form>
+
+            <div className="auth-divider">
+              <span>Don't have an account?</span>
+            </div>
 
             <Button
-              variant="primary"
-              size="lg"
-              className="w-full"
-              isLoading={isLoading}
+              type="button"
+              variant="outline"
+              fullWidth
+              onClick={() => navigate('/register')}
             >
-              Sign In
+              Create Account
             </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-600 text-sm">
-              Don't have an account?{' '}
-              <Link to="/register" className="text-blue-600 font-semibold hover:underline">
-                Create one
-              </Link>
-            </p>
           </div>
-
-          <div className="mt-4 text-center">
-            <Link to="#" className="text-blue-600 text-sm hover:underline">
-              Forgot Password?
-            </Link>
-          </div>
-        </Card>
+        </div>
       </div>
     </div>
   );

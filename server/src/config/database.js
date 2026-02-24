@@ -1,16 +1,19 @@
 import mongoose from 'mongoose';
+import config from './env.js';
+import { logger } from '../utils/logger.js';
 
-export const connectDB = async () => {
+const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(process.env.MONGO_URI);
 
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
-    return conn;
+    logger.success('MongoDB connected successfully');
+    logger.success(`Database: ${mongoose.connection.name}`);
+
+    return mongoose.connection;
   } catch (error) {
-    console.error(`❌ MongoDB Error: ${error.message}`);
+    logger.error(`MongoDB connection failed: ${error.message}`);
     process.exit(1);
   }
 };
+
+export default connectDB;
