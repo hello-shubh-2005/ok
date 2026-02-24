@@ -7,7 +7,7 @@ import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Card from '../../components/ui/Card';
 import { Plus, ArrowRight } from 'lucide-react';
-import '../../styles/pages/create-interview.css';
+import '../../styles/pages/interview-session.css';
 
 const CreateInterview = () => {
   const navigate = useNavigate();

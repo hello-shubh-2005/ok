@@ -31,7 +31,8 @@ const Register = () => {
         const result = await register(
           formValues.name,
           formValues.email,
-          formValues.password
+          formValues.password,
+          formValues.confirmPassword
         );
 
         if (result.success) {

@@ -14,7 +14,7 @@ import {
   Calendar,
   Award,
 } from 'lucide-react';
-import '../styles/pages/dashboard.css';
+import '../styles/dashboard.css';
 
 const Dashboard = () => {
   const [stats, setStats] = useState(null);

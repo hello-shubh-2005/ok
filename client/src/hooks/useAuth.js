@@ -7,12 +7,13 @@ export const useAuth = () => {
   const { user, setUser, setIsAuthenticated, logout: logoutStore } = useAuthStore();
 
   const register = useCallback(
-    async (name, email, password) => {
+    async (name, email, password, confirmPassword) => {
       try {
         const response = await api.post('/auth/register', {
           name,
           email,
           password,
+          confirmPassword,
         });
 
         const { user, token } = response.data.data;

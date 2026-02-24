@@ -1,4 +1,4 @@
-import '../../../styles/components/badge.css';
+import '../../styles/components/badge.css';
 
 const Badge = ({ children, variant = 'primary', className, ...props }) => {
   return (

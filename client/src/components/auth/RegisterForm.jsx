@@ -40,7 +40,12 @@ const RegisterForm = () => {
 
     try {
       setLoading(true);
-      await register(formData.name, formData.email, formData.password);
+      await register(
+        formData.name,
+        formData.email,
+        formData.password,
+        formData.confirmPassword
+      );
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');

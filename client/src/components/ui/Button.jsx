@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import '../../../styles/components/button.css';
+import '../../styles/components/button.css';
 
 const Button = forwardRef(
   (

@@ -4,7 +4,7 @@ import api from '../../services/api';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { ChevronLeft, ChevronRight, Clock, CheckCircle, XCircle } from 'lucide-react';
-import '../../styles/pages/aptitude-practice.css';
+import '../../styles/pages/aptitude.css';
 
 const AptitudePractice = () => {
   const { category } = useParams();

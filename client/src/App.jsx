@@ -18,7 +18,7 @@ import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 
 // Interview Pages
-import InterviewsList from './pages/Interview/InterviewsList';
+import InterviewList from './pages/Interview/InterviewList';
 import CreateInterview from './pages/Interview/CreateInterview';
 import InterviewSession from './pages/Interview/InterviewSession';
 import InterviewResults from './pages/Interview/InterviewResults';
@@ -26,7 +26,6 @@ import InterviewResults from './pages/Interview/InterviewResults';
 // Aptitude Pages
 import AptitudeHome from './pages/aptitude/AptitudeHome';
 import AptitudePractice from './pages/aptitude/AptitudePractice';
-import AptitudeResults from './pages/aptitude/AptitudeResults';
 
 // Games Pages
 import GamesHome from './pages/games/GamesHome';
@@ -106,7 +105,7 @@ function App() {
           <Route path="/settings" element={<Settings />} />
 
           {/* Interviews */}
-          <Route path="/interviews" element={<InterviewsList />} />
+          <Route path="/interviews" element={<InterviewList />} />
           <Route path="/interviews/create" element={<CreateInterview />} />
           <Route path="/interviews/:interviewId" element={<InterviewSession />} />
           <Route path="/interviews/:interviewId/results" element={<InterviewResults />} />
@@ -114,7 +113,7 @@ function App() {
           {/* Aptitude */}
           <Route path="/aptitude" element={<AptitudeHome />} />
           <Route path="/aptitude/:category" element={<AptitudePractice />} />
-          <Route path="/aptitude/:category/results" element={<AptitudeResults />} />
+          <Route path="/aptitude/:category/results" element={<AptitudeHome />} />
 
           {/* Games */}
           <Route path="/games" element={<GamesHome />} />
