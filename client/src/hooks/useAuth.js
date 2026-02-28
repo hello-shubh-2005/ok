@@ -7,7 +7,7 @@ export const useAuth = () => {
   const { user, setUser, setIsAuthenticated, logout: logoutStore } = useAuthStore();
 
   const register = useCallback(
-    async (name, email, password, confirmPassword) => {
+    async ({ name, email, password, confirmPassword }) => {
       try {
         const response = await api.post('/auth/register', {
           name,
@@ -33,7 +33,7 @@ export const useAuth = () => {
   );
 
   const login = useCallback(
-    async (email, password) => {
+    async ({ email, password }) => {
       try {
         const response = await api.post('/auth/login', {
           email,

@@ -1,151 +1,54 @@
-import { useState } from 'react';
-import Button from '../components/ui/Button';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
-import { Download, BookOpen, FileText } from 'lucide-react';
-import '../styles/pages/resources.css';
+import { motion } from 'framer-motion';
+import { BookOpen, FileVideo, Download, Link, Search, Filter } from 'lucide-react';
 
 const Resources = () => {
-  const resources = [
-    {
-      id: 1,
-      title: 'Java Interview Questions',
-      category: 'Programming',
-      difficulty: 'Intermediate',
-      pages: 45,
-      downloads: 1250,
-    },
-    {
-      id: 2,
-      title: '100 JavaScript Questions',
-      category: 'Programming',
-      difficulty: 'Intermediate',
-      pages: 38,
-      downloads: 980,
-    },
-    {
-      id: 3,
-      title: 'DBMS Interview Guide',
-      category: 'Databases',
-      difficulty: 'Intermediate',
-      pages: 52,
-      downloads: 750,
-    },
-    {
-      id: 4,
-      title: 'Cracking the Coding Interview',
-      category: 'DSA',
-      difficulty: 'Advanced',
-      pages: 189,
-      downloads: 2100,
-    },
-    {
-      id: 5,
-      title: 'Node.js Interview Q&A',
-      category: 'Backend',
-      difficulty: 'Intermediate',
-      pages: 42,
-      downloads: 650,
-    },
-    {
-      id: 6,
-      title: 'SQL Cheat Sheet',
-      category: 'Databases',
-      difficulty: 'Beginner',
-      pages: 8,
-      downloads: 1890,
-    },
-  ];
-
-  const [selectedCategory, setSelectedCategory] = useState('all');
-
-  const filtered =
-    selectedCategory === 'all'
-      ? resources
-      : resources.filter((r) => r.category === selectedCategory);
-
-  const categories = ['all', ...new Set(resources.map((r) => r.category))];
+  const categories = ['All', 'Videos', 'Cheat Sheets', 'Company PDF', 'HR Tips'];
 
   return (
-    <div className="resources-container">
-      {/* Header */}
-      <div className="resources-header">
-        <h1>📚 Interview Resources</h1>
-        <p>Comprehensive collection of study materials and guides</p>
-      </div>
-
-      {/* Filters */}
-      <div className="resources-filters">
-        {categories.map((cat) => (
-          <Button
-            key={cat}
-            variant={selectedCategory === cat ? 'primary' : 'outline'}
-            size="sm"
-            onClick={() => setSelectedCategory(cat)}
-          >
-            {cat.charAt(0).toUpperCase() + cat.slice(1)}
-          </Button>
-        ))}
-      </div>
-
-      {/* Resources Grid */}
-      <div className="resources-grid">
-        {filtered.map((resource) => (
-          <Card key={resource.id} className="resource-card" padding="lg">
-            <div className="resource-header">
-              <FileText className="resource-icon" size={24} />
-              <Badge variant="primary">{resource.difficulty}</Badge>
-            </div>
-
-            <h3>{resource.title}</h3>
-            <p className="resource-category">{resource.category}</p>
-
-            <div className="resource-stats">
-              <span>📄 {resource.pages} pages</span>
-              <span>⬇️ {resource.downloads} downloads</span>
-            </div>
-
-            <Button
-              fullWidth
-              variant="primary"
-              icon={Download}
-              onClick={() => {
-                /* Handle download */
-              }}
-            >
-              Download PDF
-            </Button>
-          </Card>
-        ))}
-      </div>
-
-      {/* Info Card */}
-      <Card className="resources-info" padding="lg">
-        <h2>📖 How to Use These Resources</h2>
-        <div className="info-grid">
-          <div className="info-item">
-            <span className="info-number">1</span>
-            <h4>Download</h4>
-            <p>Choose relevant materials based on your interview type</p>
-          </div>
-          <div className="info-item">
-            <span className="info-number">2</span>
-            <h4>Study</h4>
-            <p>Follow the structure and go through all topics thoroughly</p>
-          </div>
-          <div className="info-item">
-            <span className="info-number">3</span>
-            <h4>Practice</h4>
-            <p>Use the questions to practice and reinforce your learning</p>
-          </div>
-          <div className="info-item">
-            <span className="info-number">4</span>
-            <h4>Assess</h4>
-            <p>Take mock interviews to evaluate your preparation level</p>
-          </div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-container max-w-6xl">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 shadow-md">
+          <BookOpen className="w-5 h-5 text-white" />
         </div>
-      </Card>
-    </div>
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Resource Library</h1>
+      </div>
+      <p className="text-dark-400 mb-8">Curated collection of guidebooks, video series, and interview cheat sheets</p>
+
+      <div className="flex flex-col md:flex-row gap-4 mb-8">
+        <div className="relative flex-1">
+          <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-400" />
+          <input placeholder="Search resources..." className="input-field pl-11" />
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+          {categories.map((cat, i) => (
+            <button key={i} className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${i === 0 ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/20' : 'bg-white text-dark-500 hover:bg-dark-50 border border-dark-100'}`}>
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[
+          { title: 'DSA Master Sheet 2024', type: 'PDF', icon: Download, color: 'text-red-500' },
+          { title: 'Top 50 HR Questions', type: 'Cheat Sheet', icon: FileVideo, color: 'text-amber-500' },
+          { title: 'System Design Basics', type: 'Video Course', icon: Link, color: 'text-blue-500' },
+          { title: 'TCS NQT Preparation Guide', type: 'PDF', icon: Download, color: 'text-red-500' },
+          { title: 'Behavioral Prep Workbook', type: 'Doc', icon: BookOpen, color: 'text-emerald-500' },
+          { title: 'Resume Keywords Mastery', type: 'PDF', icon: Download, color: 'text-red-500' }
+        ].map((item, i) => (
+          <div key={i} className="glass-card p-5 rounded-2xl flex items-center gap-4 group cursor-pointer hover:border-primary-300 transition-all">
+            <div className={`p-4 rounded-xl bg-dark-50 ${item.color} group-hover:bg-white transition-colors`}>
+              <item.icon size={24} />
+            </div>
+            <div>
+              <h3 className="font-bold text-dark-800 text-sm group-hover:text-primary-600 transition-colors">{item.title}</h3>
+              <p className="text-[10px] font-bold text-dark-400 uppercase tracking-widest mt-1">{item.type}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </motion.div>
   );
 };
 

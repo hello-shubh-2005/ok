@@ -1,209 +1,155 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import useForm from '../hooks/useForm';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Eye, EyeOff, Mail, Lock, User, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
-import { User, Mail, Lock, ArrowRight } from 'lucide-react';
-import '../styles/pages/auth.css';
 
 const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const { values, errors, touched, isSubmitting, handleChange, handleBlur, handleSubmit } =
-    useForm(
-      {
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-      },
-      async (formValues) => {
-        setError('');
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
 
-        if (formValues.password !== formValues.confirmPassword) {
-          setError('Passwords do not match');
-          return;
-        }
+    if (form.password !== form.confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
 
-        const result = await register(
-          formValues.name,
-          formValues.email,
-          formValues.password,
-          formValues.confirmPassword
-        );
+    setLoading(true);
+    const result = await register({
+      name: form.name,
+      email: form.email,
+      password: form.password,
+      confirmPassword: form.confirmPassword
+    });
+    if (result.success) {
+      navigate('/dashboard');
+    } else {
+      setError(result.error);
+    }
+    setLoading(false);
+  };
 
-        if (result.success) {
-          navigate('/dashboard');
-        } else {
-          setError(result.error);
-        }
-      },
-      (values) => {
-        const formErrors = {};
-
-        if (!values.name || values.name.trim().length < 2) {
-          formErrors.name = 'Name must be at least 2 characters';
-        }
-
-        if (!values.email) {
-          formErrors.email = 'Email is required';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-          formErrors.email = 'Invalid email address';
-        }
-
-        if (!values.password) {
-          formErrors.password = 'Password is required';
-        } else if (values.password.length < 6) {
-          formErrors.password = 'Password must be at least 6 characters';
-        }
-
-        if (!values.confirmPassword) {
-          formErrors.confirmPassword = 'Please confirm password';
-        } else if (values.confirmPassword !== values.password) {
-          formErrors.confirmPassword = 'Passwords do not match';
-        }
-
-        return formErrors;
-      }
-    );
+  const benefits = [
+    'AI-powered mock interviews',
+    'Personalized learning roadmaps',
+    'Resume builder with ATS scoring',
+    'Career prediction & analytics',
+  ];
 
   return (
-    <div className="auth-container">
-      <div className="auth-background">
-        <div className="bg-circle circle-1"></div>
-        <div className="bg-circle circle-2"></div>
-        <div className="bg-circle circle-3"></div>
+    <div className="min-h-screen flex bg-white dark:bg-dark-950 text-dark-900 dark:text-white transition-colors duration-300">
+      {/* Left - Visual */}
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-500 via-primary-500 to-emerald-600 relative overflow-hidden items-center justify-center">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjEpIi8+PC9zdmc+')] opacity-50" />
+        <div className="absolute top-20 left-20 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-20 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
+
+        <div className="relative z-10 px-12">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-6">
+              <Sparkles className="w-8 h-8 text-white" />
+            </div>
+            <h2 className="text-3xl font-bold text-white font-display mb-4">Start Your Journey</h2>
+            <p className="text-primary-100 text-lg mb-8 max-w-sm">
+              Join 10,000+ students preparing for placements with AI-powered tools.
+            </p>
+            <div className="space-y-3">
+              {benefits.map((b, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 + i * 0.1 }}
+                  className="flex items-center gap-3"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-primary-200 flex-shrink-0" />
+                  <span className="text-white/90 text-sm">{b}</span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
       </div>
 
-      <div className="auth-wrapper">
-        {/* Left Section - Branding */}
-        <div className="auth-branding">
-          <div className="auth-logo">
-            <span>📚</span>
-          </div>
-          <h1>Interview.AI</h1>
-          <p>Start your interview preparation journey today</p>
-
-          <div className="auth-features">
-            <div className="feature">
-              <span className="feature-icon">🚀</span>
-              <p>Get Started in Minutes</p>
+      {/* Right - Form */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-white dark:bg-dark-950">
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="w-full max-w-md">
+          <Link to="/" className="flex items-center gap-2 mb-8">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-emerald-600 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
-            <div className="feature">
-              <span className="feature-icon">🎓</span>
-              <p>Learn from Experts</p>
-            </div>
-            <div className="feature">
-              <span className="feature-icon">💪</span>
-              <p>Build Your Skills</p>
-            </div>
-          </div>
-        </div>
+            <span className="text-xl font-bold font-display text-dark-900">PlacementAI</span>
+          </Link>
 
-        {/* Right Section - Form */}
-        <div className="auth-form-section">
-          <div className="auth-form-wrapper">
-            <h2>Create Account</h2>
-            <p>Join thousands of candidates preparing for interviews</p>
+          <h1 className="text-2xl font-bold text-dark-900 dark:text-white font-display mb-1">Create your account</h1>
+          <p className="text-dark-400 dark:text-dark-300 mb-8">
+            Already have an account?{' '}
+            <Link to="/login" className="text-primary-600 dark:text-primary-400 hover:text-primary-700 font-medium">Sign in</Link>
+          </p>
 
-            {error && <div className="auth-error">{error}</div>}
+          {error && (
+            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm">{error}</div>
+          )}
 
-            <form onSubmit={handleSubmit} className="auth-form">
-              <Input
-                label="Full Name"
-                type="text"
-                name="name"
-                value={values.name}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="John Doe"
-                icon={User}
-                error={touched.name && errors.name}
-                required
-              />
-
-              <Input
-                label="Email Address"
-                type="email"
-                name="email"
-                value={values.email}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="you@example.com"
-                icon={Mail}
-                error={touched.email && errors.email}
-                required
-              />
-
-              <Input
-                label="Password"
-                type="password"
-                name="password"
-                value={values.password}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="••••••••"
-                icon={Lock}
-                error={touched.password && errors.password}
-                required
-              />
-
-              <Input
-                label="Confirm Password"
-                type="password"
-                name="confirmPassword"
-                value={values.confirmPassword}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="••••••••"
-                icon={Lock}
-                error={touched.confirmPassword && errors.confirmPassword}
-                required
-              />
-
-              <div className="auth-terms">
-                <input type="checkbox" id="terms" required />
-                <label htmlFor="terms">
-                  I agree to the{' '}
-                  <a href="#" target="_blank" rel="noopener noreferrer">
-                    Terms of Service
-                  </a>{' '}
-                  and{' '}
-                  <a href="#" target="_blank" rel="noopener noreferrer">
-                    Privacy Policy
-                  </a>
-                </label>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1.5">Full Name</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="John Doe" className="input-field pl-10" required />
               </div>
-
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                loading={isSubmitting}
-                fullWidth
-                className="auth-submit-btn"
-              >
-                Create Account
-                <ArrowRight size={20} />
-              </Button>
-            </form>
-
-            <div className="auth-divider">
-              <span>Already have an account?</span>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              fullWidth
-              onClick={() => navigate('/login')}
-            >
-              Sign In
-            </Button>
-          </div>
-        </div>
+            <div>
+              <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1.5">Email</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" className="input-field pl-10" required />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1.5">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                <input type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 6 characters" className="input-field pl-10 pr-10" required />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-600">
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1.5">Confirm Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                <input type="password" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} placeholder="Repeat password" className="input-field pl-10" required />
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="gradient-btn w-full flex items-center justify-center gap-2 disabled:opacity-50 mt-2">
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" opacity="0.25" /><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" opacity="0.75" /></svg>
+                  Creating account...
+                </span>
+              ) : (
+                <>Create Account <ArrowRight className="w-4 h-4" /></>
+              )}
+            </button>
+
+            <p className="text-xs text-dark-400 text-center">
+              By creating an account, you agree to our Terms of Service and Privacy Policy.
+            </p>
+          </form>
+        </motion.div>
       </div>
     </div>
   );

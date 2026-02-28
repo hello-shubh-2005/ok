@@ -1,15 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { useAuthStore } from './stores/authStore';
-import useAuth from './hooks/useAuth';
-import Toaster from 'react-hot-toast';
-
-// Layouts
-import MainLayout from './components/layouts/MainLayout';
-import AuthLayout from './components/layouts/AuthLayout';
-import ProtectedRoute from './components/auth/ProtectedRoute';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { Toaster } from 'react-hot-toast';
+import './index.css';
 
 // Pages
+import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -19,23 +14,16 @@ import Settings from './pages/Settings';
 
 // Interview Pages
 import InterviewList from './pages/Interview/InterviewList';
-import CreateInterview from './pages/Interview/CreateInterview';
 import InterviewSession from './pages/Interview/InterviewSession';
 import InterviewResults from './pages/Interview/InterviewResults';
 
-// Aptitude Pages
+// Features
 import AptitudeHome from './pages/aptitude/AptitudeHome';
 import AptitudePractice from './pages/aptitude/AptitudePractice';
-
-// Games Pages
 import GamesHome from './pages/games/GamesHome';
 import GamePlay from './pages/games/GamePlay';
-
-// Resume Pages
 import ResumeBuilder from './pages/resume/ResumeBuilder';
 import ResumeList from './pages/resume/ResumeList';
-
-// Other Pages
 import SoftSkills from './pages/SoftSkills';
 import HRCoach from './pages/HRCoach';
 import Analytics from './pages/Analytics';
@@ -44,101 +32,59 @@ import DreamCompany from './pages/DreamCompany';
 import TimeMachine from './pages/TimeMachine';
 import Resources from './pages/Resources';
 
-// Error Pages
-import NotFound from './pages/NotFound';
-import ServerError from './pages/ServerError';
-
-// Global Styles
-import './styles/globals.css';
-import './styles/responsive.css';
+// Layouts/Auth
+import MainLayout from './components/layouts/MainLayout';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
-  const { fetchProfile } = useAuth();
-  const { isAuthenticated } = useAuthStore();
-
-  useEffect(() => {
-    // Fetch user profile if authenticated
-    if (isAuthenticated) {
-      fetchProfile();
-    }
-  }, [isAuthenticated, fetchProfile]);
-
   return (
-    <Router>
-      <Toaster
-        position="top-right"
-        reverseOrder={false}
-        gutter={8}
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: 'white',
-            color: '#111827',
-          },
-        }}
-      />
+    <ThemeProvider>
+      <Router>
+        <Toaster position="top-right" />
+        <Routes>
+          {/* Public Routes */}
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/home" element={<Home />} />
+            <Route path="/resources" element={<Resources />} />
+          </Route>
 
-      <Routes>
-        {/* Auth Routes */}
-        <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-        </Route>
 
-        {/* Public Routes */}
-        <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/resources" element={<Resources />} />
-        </Route>
+          {/* Protected Dashboard/Features */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/settings" element={<Settings />} />
 
-        {/* Protected Routes */}
-        <Route
-          element={
-            <ProtectedRoute>
-              <MainLayout />
-            </ProtectedRoute>
-          }
-        >
-          {/* Dashboard */}
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/settings" element={<Settings />} />
+              {/* Interviews */}
+              <Route path="/interviews" element={<InterviewList />} />
+              <Route path="/interviews/:id" element={<InterviewSession />} />
+              <Route path="/interviews/:id/results" element={<InterviewResults />} />
 
-          {/* Interviews */}
-          <Route path="/interviews" element={<InterviewList />} />
-          <Route path="/interviews/create" element={<CreateInterview />} />
-          <Route path="/interviews/:interviewId" element={<InterviewSession />} />
-          <Route path="/interviews/:interviewId/results" element={<InterviewResults />} />
+              {/* Resume */}
+              <Route path="/resume" element={<ResumeList />} />
+              <Route path="/resume/create" element={<ResumeBuilder />} />
+              <Route path="/resume/:id" element={<ResumeBuilder />} />
 
-          {/* Aptitude */}
-          <Route path="/aptitude" element={<AptitudeHome />} />
-          <Route path="/aptitude/:category" element={<AptitudePractice />} />
-          <Route path="/aptitude/:category/results" element={<AptitudeHome />} />
-
-          {/* Games */}
-          <Route path="/games" element={<GamesHome />} />
-          <Route path="/games/:gameId" element={<GamePlay />} />
-
-          {/* Resume */}
-          <Route path="/resume" element={<ResumeList />} />
-          <Route path="/resume/create" element={<ResumeBuilder />} />
-          <Route path="/resume/:resumeId" element={<ResumeBuilder />} />
-
-          {/* Other Features */}
-          <Route path="/softskills" element={<SoftSkills />} />
-          <Route path="/hrcoach" element={<HRCoach />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/placement-drives" element={<PlacementDrives />} />
-          <Route path="/dream-company" element={<DreamCompany />} />
-          <Route path="/time-machine" element={<TimeMachine />} />
-           <Route path="/resources" element={<Resources />} />
-        </Route>
-
-        {/* Error Routes */}
-        <Route path="/error" element={<ServerError />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Router>
+              {/* Other Features */}
+              <Route path="/aptitude" element={<AptitudeHome />} />
+              <Route path="/aptitude/:category" element={<AptitudePractice />} />
+              <Route path="/games" element={<GamesHome />} />
+              <Route path="/games/:id" element={<GamePlay />} />
+              <Route path="/softskills" element={<SoftSkills />} />
+              <Route path="/hrcoach" element={<HRCoach />} />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/placement-drives" element={<PlacementDrives />} />
+              <Route path="/dream-company" element={<DreamCompany />} />
+              <Route path="/time-machine" element={<TimeMachine />} />
+            </Route>
+          </Route>
+        </Routes>
+      </Router>
+    </ThemeProvider>
   );
 }
 

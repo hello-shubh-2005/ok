@@ -1,133 +1,38 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../../services/api';
-import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
-import { Gamepad2, Trophy, Zap, ArrowRight } from 'lucide-react';
-import '../../styles/pages/games.css';
+import { motion } from 'framer-motion';
+import { Gamepad2, Trophy, Users, Zap, Play } from 'lucide-react';
 
 const GamesHome = () => {
-  const navigate = useNavigate();
-  const [games, setGames] = useState([]);
-  const [progress, setProgress] = useState(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [gamesRes, progressRes] = await Promise.all([
-          api.get('/games'),
-          api.get('/games/progress'),
-        ]);
-
-        setGames(gamesRes.data.data);
-        setProgress(progressRes.data.data);
-      } catch (error) {
-        console.error('Error fetching games data:', error);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const games = [
+    { id: 'memory-grid', name: 'Memory Grid', desc: 'Improve pattern recognition and focus.', icon: Zap, color: 'from-blue-500 to-cyan-500' },
+    { id: 'speed-type', name: 'Speed Type', desc: 'Boost your typing speed and accuracy.', icon: Zap, color: 'from-purple-500 to-indigo-500' },
+    { id: 'logic-path', name: 'Logic Path', desc: 'Solve complex spatial puzzles.', icon: Zap, color: 'from-emerald-500 to-teal-500' },
+  ];
 
   return (
-    <div className="games-container">
-      {/* Header */}
-      <div className="games-header">
-        <div>
-          <h1>Interactive Games</h1>
-          <p>Learn interview skills through gamified challenges</p>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-container max-w-6xl">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 shadow-md">
+          <Gamepad2 className="w-5 h-5 text-white" />
         </div>
-        {progress && (
-          <div className="games-stats">
-            <div className="game-stat">
-              <p className="stat-value">{progress.gamesPlayed}</p>
-              <p className="stat-label">Games Played</p>
-            </div>
-            <div className="game-stat">
-              <p className="stat-value">{progress.gamesCompleted}</p>
-              <p className="stat-label">Completed</p>
-            </div>
-            <div className="game-stat">
-              <p className="stat-value">{Math.round(progress.averageScore)}%</p>
-              <p className="stat-label">Avg Score</p>
-            </div>
-          </div>
-        )}
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Placement Arena Games</h1>
       </div>
+      <p className="text-dark-400 mb-8">Gamified brain exercises to sharpen your cognitive skills</p>
 
-      {/* Games Grid */}
-      <div className="games-grid">
-        {games.map((game) => (
-          <Card
-            key={game.id}
-            className="game-card"
-            padding="lg"
-            hoverable
-          >
-            <div className="game-card-header">
-              <div className="game-badge" style={{ background: game.color }}>
-                {game.id.charAt(0).toUpperCase()}
-              </div>
-              <Badge variant="primary">{game.estimatedTime}</Badge>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {games.map((game, i) => (
+          <div key={i} className="glass-card p-6 rounded-3xl flex flex-col group cursor-pointer hover:border-primary-300 transition-all">
+            <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${game.color} flex items-center justify-center text-white mb-6 shadow-lg shadow-indigo-500/10`}>
+              <game.icon size={28} />
             </div>
-
-            <h3>{game.name}</h3>
-            <p className="game-subtitle">{game.subtitle}</p>
-            <p className="game-description">{game.description}</p>
-
-            <div className="game-info">
-              <span className="info-item">
-                <Zap size={16} />
-                {game.minScore}% min score
-              </span>
-              <span className="info-item">
-                <Trophy size={16} />
-                Skill Building
-              </span>
-            </div>
-
-            <Button
-              fullWidth
-              variant="primary"
-              onClick={() => navigate(`/games/${game.id}`)}
-              icon={Gamepad2}
-            >
-              Play Now
-            </Button>
-          </Card>
+            <h3 className="text-lg font-bold text-dark-800 mb-2">{game.name}</h3>
+            <p className="text-sm text-dark-400 mb-8 flex-1">{game.desc}</p>
+            <button className="w-full py-3 rounded-2xl bg-dark-50 text-dark-600 font-bold text-sm flex items-center justify-center gap-2 group-hover:bg-primary-600 group-hover:text-white group-hover:shadow-lg transition-all">
+              Play Game <Play size={16} />
+            </button>
+          </div>
         ))}
       </div>
-
-      {/* Leaderboard */}
-      <Card className="leaderboard-card" padding="lg">
-        <h2>Leaderboard</h2>
-        <div className="leaderboard-table">
-          <div className="leaderboard-header">
-            <span className="rank">Rank</span>
-            <span className="name">Player</span>
-            <span className="score">Best Score</span>
-            <span className="games">Games</span>
-          </div>
-          {/* Leaderboard items would go here */}
-          <p style={{ textAlign: 'center', color: 'var(--gray-500)' }}>
-            Coming soon!
-          </p>
-        </div>
-      </Card>
-
-      {/* Tips */}
-      <Card className="games-tips" padding="lg">
-        <h2>🎮 Game Tips</h2>
-        <ul className="tips-list">
-          <li>Start with easier games to build confidence</li>
-          <li>Focus on accuracy first, then speed</li>
-          <li>Track your progress to identify improvements</li>
-          <li>Challenge friends and compete on leaderboards</li>
-          <li>Replay games to master different strategies</li>
-        </ul>
-      </Card>
-    </div>
+    </motion.div>
   );
 };
 

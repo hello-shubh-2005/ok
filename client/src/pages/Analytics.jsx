@@ -1,227 +1,70 @@
-import { useState, useEffect } from 'react';
-import api from '../services/api';
-import Button from '../components/ui/Button';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
-import { Download, Calendar, TrendingUp, BarChart3, Target, Zap } from 'lucide-react';
-import '../styles/pages/analytics.css';
+import { motion } from 'framer-motion';
+import { BarChart3, TrendingUp, Target, Brain, ArrowUpRight } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 
 const Analytics = () => {
-  const [analytics, setAnalytics] = useState(null);
-  const [timeRange, setTimeRange] = useState(30);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchAnalytics = async () => {
-      try {
-        const res = await api.get(`/analytics/detailed?timeRange=${timeRange}`);
-        setAnalytics(res.data.data);
-      } catch (error) {
-        console.error('Error fetching analytics:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAnalytics();
-  }, [timeRange]);
-
-  if (loading) {
-    return <div className="analytics-loading">Loading analytics...</div>;
-  }
+  const data = [
+    { name: 'Week 1', score: 45 },
+    { name: 'Week 2', score: 52 },
+    { name: 'Week 3', score: 48 },
+    { name: 'Week 4', score: 65 },
+    { name: 'Week 5', score: 78 },
+    { name: 'Week 6', score: 82 },
+  ];
 
   return (
-    <div className="analytics-container">
-      {/* Header */}
-      <div className="analytics-header">
-        <div>
-          <h1>Performance Analytics</h1>
-          <p>Track your interview preparation progress</p>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-container max-w-6xl">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary-500 to-indigo-600 shadow-md">
+          <BarChart3 className="w-5 h-5 text-white" />
         </div>
-        <div className="header-actions">
-          <select
-            value={timeRange}
-            onChange={(e) => setTimeRange(parseInt(e.target.value))}
-            className="time-range-select"
-          >
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-          </select>
-          <Button icon={Download} variant="outline">
-            Export Report
-          </Button>
-        </div>
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Deep Analytics</h1>
+      </div>
+      <p className="text-dark-400 mb-8">Long-term tracking of your preparation growth and skill benchmarks</p>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {[
+          { label: 'Overall Percentile', value: '88th', icon: Target, trend: '+5%' },
+          { label: 'Avg Accuracy', value: '74%', icon: Brain, trend: '+12%' },
+          { label: 'Prep Consistency', value: 'Gold', icon: TrendingUp, trend: 'Top 10%' }
+        ].map((stat, i) => (
+          <div key={i} className="glass-card p-6 rounded-3xl">
+            <div className="flex items-start justify-between mb-4">
+              <div className="p-2 rounded-xl bg-dark-50 text-dark-400"><stat.icon size={20} /></div>
+              <span className="text-[10px] font-bold px-2 py-1 rounded bg-emerald-50 text-emerald-600">{stat.trend}</span>
+            </div>
+            <p className="text-xs font-bold text-dark-400 uppercase tracking-widest">{stat.label}</p>
+            <p className="text-3xl font-black text-dark-900 mt-1 font-display">{stat.value}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Key Metrics */}
-      <div className="metrics-grid">
-        <Card padding="md" className="metric-card">
-          <div className="metric-icon interviews">
-            <Zap size={24} />
-          </div>
-          <h3>Total Interviews</h3>
-          <p className="metric-value">{analytics?.interviewAnalytics?.total || 0}</p>
-          <p className="metric-change">+{analytics?.interviewAnalytics?.completed || 0} completed</p>
-        </Card>
-
-        <Card padding="md" className="metric-card">
-          <div className="metric-icon score">
-            <BarChart3 size={24} />
-          </div>
-          <h3>Avg Technical Score</h3>
-          <p className="metric-value">{Math.round(analytics?.interviewAnalytics?.categoryProgress?.technical || 0)}%</p>
-          <p className="metric-change">Technical Skills</p>
-        </Card>
-
-        <Card padding="md" className="metric-card">
-          <div className="metric-icon communication">
-            <Target size={24} />
-          </div>
-          <h3>Avg Communication</h3>
-          <p className="metric-value">{Math.round(analytics?.interviewAnalytics?.categoryProgress?.communication || 0)}%</p>
-          <p className="metric-change">Soft Skills</p>
-        </Card>
-
-        <Card padding="md" className="metric-card">
-          <div className="metric-icon aptitude">
-            <TrendingUp size={24} />
-          </div>
-          <h3>Aptitude Score</h3>
-          <p className="metric-value">{Math.round(analytics?.aptitudeAnalytics?.averageScore || 0)}%</p>
-          <p className="metric-change">{analytics?.aptitudeAnalytics?.total || 0} attempts</p>
-        </Card>
+      <div className="glass-card p-8 rounded-[2rem] mb-8">
+        <h3 className="font-bold text-dark-800 mb-8 flex items-center justify-between">
+          Growth Projection
+          <span className="text-sm font-medium text-dark-400">Past 6 Weeks</span>
+        </h3>
+        <div className="h-80 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data}>
+              <defs>
+                <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} dy={10} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+              />
+              <Area type="monotone" dataKey="score" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-
-      {/* Score Trends */}
-      <Card padding="lg" className="chart-card">
-        <h2>Score Trends</h2>
-        <div className="chart-placeholder">
-          <p>📊 Interview Score Trends Chart</p>
-          <p style={{ fontSize: '0.9rem', color: 'var(--gray-500)' }}>
-            Visualizing your score progression over time
-          </p>
-        </div>
-      </Card>
-
-      {/* Category Breakdown */}
-      <div className="breakdown-grid">
-        <Card padding="lg">
-          <h2>Interview Analysis</h2>
-          <div className="breakdown-item">
-            <span className="breakdown-label">Technical</span>
-            <div className="progress-bar">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${analytics?.interviewAnalytics?.categoryProgress?.technical || 0}%`,
-                  background: '#3b82f6',
-                }}
-              ></div>
-            </div>
-            <span className="breakdown-value">
-              {Math.round(analytics?.interviewAnalytics?.categoryProgress?.technical || 0)}%
-            </span>
-          </div>
-
-          <div className="breakdown-item">
-            <span className="breakdown-label">Communication</span>
-            <div className="progress-bar">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${analytics?.interviewAnalytics?.categoryProgress?.communication || 0}%`,
-                  background: '#8b5cf6',
-                }}
-              ></div>
-            </div>
-            <span className="breakdown-value">
-              {Math.round(analytics?.interviewAnalytics?.categoryProgress?.communication || 0)}%
-            </span>
-          </div>
-
-          <div className="breakdown-item">
-            <span className="breakdown-label">Confidence</span>
-            <div className="progress-bar">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${analytics?.interviewAnalytics?.categoryProgress?.confidence || 0}%`,
-                  background: '#f59e0b',
-                }}
-              ></div>
-            </div>
-            <span className="breakdown-value">
-              {Math.round(analytics?.interviewAnalytics?.categoryProgress?.confidence || 0)}%
-            </span>
-          </div>
-        </Card>
-
-        <Card padding="lg">
-          <h2>Aptitude Breakdown</h2>
-          {analytics?.aptitudeAnalytics?.categoryBreakdown &&
-            Object.entries(analytics.aptitudeAnalytics.categoryBreakdown).map(
-              ([category, data]) => (
-                <div key={category} className="breakdown-item">
-                  <span className="breakdown-label">{category}</span>
-                  <div className="progress-bar">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${data.averageScore}%` }}
-                    ></div>
-                  </div>
-                  <span className="breakdown-value">{Math.round(data.averageScore)}%</span>
-                </div>
-              )
-            )}
-        </Card>
-      </div>
-
-      {/* Insights */}
-      <Card padding="lg" className="insights-card">
-        <h2>📈 Key Insights</h2>
-        <div className="insights-grid">
-          <div className="insight">
-            <h3>Strength</h3>
-            <p>Your technical knowledge is improving steadily</p>
-          </div>
-          <div className="insight">
-            <h3>Focus Area</h3>
-            <p>Work on communication skills for better interview performance</p>
-          </div>
-          <div className="insight">
-            <h3>Recommendation</h3>
-            <p>Practice 2-3 interviews weekly for optimal progress</p>
-          </div>
-        </div>
-      </Card>
-
-      {/* Goals */}
-      <Card padding="lg" className="goals-card">
-        <h2>Your Goals</h2>
-        <div className="goal">
-          <div className="goal-header">
-            <h3>Achieve 80% Average Score</h3>
-            <Badge variant="success">On Track</Badge>
-          </div>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: '65%' }}></div>
-          </div>
-          <p className="goal-status">Current: 65% | Target: 80%</p>
-        </div>
-
-        <div className="goal">
-          <div className="goal-header">
-            <h3>Complete 20 Interviews</h3>
-            <Badge variant="info">In Progress</Badge>
-          </div>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: '55%' }}></div>
-          </div>
-          <p className="goal-status">Completed: 11/20 | Remaining: 9</p>
-        </div>
-      </Card>
-    </div>
+    </motion.div>
   );
 };
 

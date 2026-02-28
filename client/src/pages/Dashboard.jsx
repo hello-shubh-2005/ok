@@ -1,262 +1,111 @@
-import { useState, useEffect } from 'react';
-import api from '../services/api';
-import Button from '../components/ui/Button';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
+import { motion } from 'framer-motion';
 import {
-  BarChart3,
-  TrendingUp,
-  Users,
-  Clock,
-  Target,
-  Zap,
-  ArrowRight,
-  Calendar,
-  Award,
+  MessageSquare, FileText, Cpu, Users,
+  Brain, Building2, Timer, Target,
+  ArrowLeft, Bell, Search, Activity
 } from 'lucide-react';
-import '../styles/dashboard.css';
+import { Link } from 'react-router-dom';
+import FeatureCard from '../components/FeatureCard';
+import ChatbotWidget from '../components/ChatbotWidget';
+import { useAuthStore } from '../stores/authStore';
+
+const features = [
+  { icon: MessageSquare, title: 'AI Mock Interview', desc: 'Real-time practice sessions with instant AI analysis.', path: '/interviews' },
+  { icon: FileText, title: 'Resume Builder', desc: 'ATS-optimized templates and smart keyword tracking.', path: '/resume' },
+  { icon: Cpu, title: 'Technical Practice', desc: 'Master coding challenges and system design concepts.', path: '/analytics' },
+  { icon: Users, title: 'HR Interview Coach', desc: 'Perfect your behavioral answers and body language.', path: '/hrcoach' },
+  { icon: Brain, title: 'Aptitude Arena', desc: 'Logical, quantitative, and verbal reasoning modules.', path: '/aptitude' },
+  { icon: Building2, title: 'Dream Company Prep', desc: 'Specific selection patterns for top global tech firms.', path: '/dream-company' },
+  { icon: Timer, title: 'Time Machine Analytics', desc: 'Predict placement success and track skill growth.', path: '/time-machine' },
+  { icon: Target, title: 'Placement Drive Tracker', desc: 'Real-time alerts for upcoming corporate hiring events.', path: '/placement-drives' }
+];
 
 const Dashboard = () => {
-  const [stats, setStats] = useState(null);
-  const [recentInterviews, setRecentInterviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const [statsRes, interviewsRes] = await Promise.all([
-          api.get('/analytics/dashboard'),
-          api.get('/interviews?limit=5'),
-        ]);
-
-        setStats(statsRes.data.data);
-        setRecentInterviews(interviewsRes.data.data.interviews || []);
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboardData();
-  }, []);
-
-  if (loading) {
-    return <div className="dashboard-loading">Loading dashboard...</div>;
-  }
-
+  const { user } = useAuthStore();
   return (
-    <div className="dashboard-container">
-      {/* Header */}
-      <div className="dashboard-header">
-        <div>
-          <h1>Welcome Back! 👋</h1>
-          <p>Here's your interview preparation progress</p>
+    <div className="min-h-screen bg-gradient-to-b from-[#f0fdf4] to-[#f8fafc] dark:from-[#001c18] dark:to-[#000c14] pb-20 overflow-x-hidden transition-colors duration-500">
+      {/* Top Navigation / Header */}
+      <header className="h-20 bg-white/70 dark:bg-[#000c14]/70 backdrop-blur-md border-b border-gray-100 dark:border-white/5 flex items-center justify-between px-8 sticky top-0 z-50 transition-colors duration-500">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="p-2 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 transition-all">
+            <ArrowLeft size={20} />
+          </Link>
+          <div>
+            <h1 className="text-xl font-black text-gray-900 dark:text-white leading-none">Dashboard</h1>
+            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-1">Status: High Placement Stability</p>
+          </div>
         </div>
-        <Button icon={Zap} onClick={() => window.location.href = '/interviews/create'}>
-          Start Interview
-        </Button>
-      </div>
 
-      {/* Stats Grid */}
-      <div className="stats-grid">
-        <Card className="stat-card" padding="md">
-          <div className="stat-header">
-            <Users className="stat-icon" size={24} />
-            <Badge variant="primary">+12% this month</Badge>
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2 bg-gray-100 dark:bg-white/5 px-4 py-2 rounded-xl group border border-transparent focus-within:border-emerald-500/20 focus-within:bg-white dark:focus-within:bg-white/10 transition-all">
+            <Search size={16} className="text-gray-400" />
+            <input type="text" placeholder="Search modules..." className="bg-transparent text-sm focus:outline-none w-48 dark:text-white dark:placeholder-gray-500" />
           </div>
-          <h3>Total Interviews</h3>
-          <p className="stat-value">{stats?.totalInterviews || 0}</p>
-          <p className="stat-description">Completed interviews</p>
-        </Card>
-
-        <Card className="stat-card" padding="md">
-          <div className="stat-header">
-            <BarChart3 className="stat-icon" size={24} />
-            <Badge variant="secondary">Improving</Badge>
-          </div>
-          <h3>Average Score</h3>
-          <p className="stat-value">{stats?.averageInterviewScore || 0}%</p>
-          <p className="stat-description">Overall performance</p>
-        </Card>
-
-        <Card className="stat-card" padding="md">
-          <div className="stat-header">
-            <Target className="stat-icon" size={24} />
-            <Badge variant="success">On track</Badge>
-          </div>
-          <h3>Aptitude Score</h3>
-          <p className="stat-value">{stats?.averageAptitudeScore || 0}%</p>
-          <p className="stat-description">Practice average</p>
-        </Card>
-
-        <Card className="stat-card" padding="md">
-          <div className="stat-header">
-            <Clock className="stat-icon" size={24} />
-            <Badge variant="info">Keep going</Badge>
-          </div>
-          <h3>Practice Hours</h3>
-          <p className="stat-value">{stats?.practiceHours || 0}h</p>
-          <p className="stat-description">Total practice time</p>
-        </Card>
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="dashboard-grid">
-        {/* Recent Interviews */}
-        <Card className="dashboard-card" padding="lg">
-          <div className="card-header">
-            <h2>Recent Interviews</h2>
-            <a href="/interviews" className="view-all">
-              View All <ArrowRight size={16} />
-            </a>
-          </div>
-
-          {recentInterviews.length > 0 ? (
-            <div className="interviews-list">
-              {recentInterviews.map((interview) => (
-                <div key={interview._id} className="interview-item">
-                  <div className="interview-info">
-                    <h4>{interview.company || 'Mock Interview'}</h4>
-                    <p>{interview.interviewType}</p>
-                  </div>
-                  <div className="interview-score">
-                    <span className="score-badge">
-                      {Math.round(interview.score?.overall || 0)}%
-                    </span>
-                    <p className="score-date">
-                      {new Date(interview.completedAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
+          <button className="p-2.5 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-400 hover:text-emerald-500 transition-all relative">
+            <Bell size={20} />
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 border-2 border-white dark:border-[#000c14] rounded-full"></span>
+          </button>
+          <div className="flex items-center gap-3 pl-2 border-l border-gray-100 dark:border-white/5 ml-2">
+            <div className="text-right hidden sm:block">
+              <p className="text-sm font-bold text-gray-900 dark:text-white leading-none">{user?.name || 'Jaydeep Dayadara'}</p>
+              <p className="text-[10px] text-gray-400 font-black uppercase mt-1">Premium Student</p>
             </div>
-          ) : (
-            <div className="empty-state">
-              <Zap size={48} />
-              <p>No interviews yet. Start your first one!</p>
-              <Button onClick={() => window.location.href = '/interviews/create'}>
-                Create Interview
-              </Button>
+            <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black shadow-lg shadow-emerald-500/20">
+              {user?.name?.[0] || 'JD'}
             </div>
-          )}
-        </Card>
-
-        {/* Quick Actions */}
-        <Card className="dashboard-card" padding="lg">
-          <h2>Quick Actions</h2>
-          <div className="quick-actions">
-            <a href="/interviews/create" className="action-btn primary">
-              <Zap size={20} />
-              <span>Start Interview</span>
-            </a>
-            <a href="/aptitude" className="action-btn secondary">
-              <Target size={20} />
-              <span>Practice Aptitude</span>
-            </a>
-            <a href="/games" className="action-btn accent">
-              <Award size={20} />
-              <span>Play Games</span>
-            </a>
-            <a href="/resume" className="action-btn info">
-              <Calendar size={20} />
-              <span>Build Resume</span>
-            </a>
-            <a href="/softskills" className="action-btn success">
-              <TrendingUp size={20} />
-              <span>Soft Skills</span>
-            </a>
-            <a href="/analytics" className="action-btn warning">
-              <BarChart3 size={20} />
-              <span>View Analytics</span>
-            </a>
           </div>
-        </Card>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <div className="max-w-7xl mx-auto px-8 pt-12 mb-12">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="p-10 rounded-[2.5rem] bg-emerald-500 relative overflow-hidden shadow-2xl shadow-emerald-500/20"
+        >
+          {/* Decorative elements */}
+          <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-green-400/20 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2" />
+
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="text-center md:text-left">
+              <h2 className="text-4xl md:text-5xl font-black font-display text-white mb-4">
+                Smart AI Placement Dashboard
+              </h2>
+              <p className="text-emerald-50 text-lg font-medium opacity-90 max-w-xl">
+                Personalized insights and AI-powered tools — all in one place. Your dream career starts here.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
+              <div className="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-center">
+                <p className="text-3xl font-black text-white">87%</p>
+                <p className="text-[10px] text-emerald-100 font-bold uppercase tracking-widest mt-1">Confidence Score</p>
+              </div>
+              <div className="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-center">
+                <p className="text-3xl font-black text-white">24</p>
+                <p className="text-[10px] text-emerald-100 font-bold uppercase tracking-widest mt-1">Mocks Done</p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
 
-      {/* Features Highlight */}
-      <Card className="features-highlight" padding="lg">
-        <h2>Recommended For You</h2>
-        <div className="recommendations-grid">
-          <div className="recommendation-card">
-            <div className="recommendation-icon technical">T</div>
-            <h3>Technical Interview</h3>
-            <p>Practice coding and system design questions</p>
-            <Button variant="outline" size="sm">
-              Start <ArrowRight size={14} />
-            </Button>
-          </div>
-
-          <div className="recommendation-card">
-            <div className="recommendation-icon hr">H</div>
-            <h3>HR Interview Coach</h3>
-            <p>Prepare for HR round with AI evaluation</p>
-            <Button variant="outline" size="sm">
-              Start <ArrowRight size={14} />
-            </Button>
-          </div>
-
-          <div className="recommendation-card">
-            <div className="recommendation-icon aptitude">A</div>
-            <h3>Aptitude Arena</h3>
-            <p>Strengthen your quantitative and logical skills</p>
-            <Button variant="outline" size="sm">
-              Start <ArrowRight size={14} />
-            </Button>
-          </div>
-
-          <div className="recommendation-card">
-            <div className="recommendation-icon resume">R</div>
-            <h3>Resume Builder</h3>
-            <p>Create an ATS-optimized resume</p>
-            <Button variant="outline" size="sm">
-              Start <ArrowRight size={14} />
-            </Button>
-          </div>
+      {/* Feature Grid */}
+      <div className="max-w-7xl mx-auto px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {features.map((feature, i) => (
+            <FeatureCard
+              key={i}
+              {...feature}
+              delay={0.1 + (i * 0.05)}
+            />
+          ))}
         </div>
-      </Card>
+      </div>
 
-      {/* Progress Tracker */}
-      <Card className="progress-tracker" padding="lg">
-        <h2>Your Progress This Week</h2>
-        <div className="progress-chart">
-          <div className="progress-item">
-            <span>Mon</span>
-            <div className="bar" style={{ height: '40%' }}></div>
-            <p>2 interviews</p>
-          </div>
-          <div className="progress-item">
-            <span>Tue</span>
-            <div className="bar" style={{ height: '60%' }}></div>
-            <p>3 interviews</p>
-          </div>
-          <div className="progress-item">
-            <span>Wed</span>
-            <div className="bar" style={{ height: '30%' }}></div>
-            <p>1 interview</p>
-          </div>
-          <div className="progress-item">
-            <span>Thu</span>
-            <div className="bar" style={{ height: '80%' }}></div>
-            <p>4 interviews</p>
-          </div>
-          <div className="progress-item">
-            <span>Fri</span>
-            <div className="bar" style={{ height: '50%' }}></div>
-            <p>2 interviews</p>
-          </div>
-          <div className="progress-item">
-            <span>Sat</span>
-            <div className="bar" style={{ height: '70%' }}></div>
-            <p>3 interviews</p>
-          </div>
-          <div className="progress-item">
-            <span>Sun</span>
-            <div className="bar" style={{ height: '20%' }}></div>
-            <p>1 interview</p>
-          </div>
-        </div>
-      </Card>
+      {/* Floating Chatbot Widget */}
+      <ChatbotWidget />
     </div>
   );
 };
