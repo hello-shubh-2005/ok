@@ -1,285 +1,200 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../services/api';
-import useForm from '../../hooks/useForm';
-import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
-import Select from '../../components/ui/Select';
-import Card from '../../components/ui/Card';
-import { Plus, ArrowRight } from 'lucide-react';
-import '../../styles/pages/interview-session.css';
+import { motion } from 'framer-motion';
+import {
+  MessageSquare, Building2, Briefcase, Zap,
+  ChevronRight, Brain, Clock, ShieldCheck,
+  Star, Code, Cpu
+} from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import useSocket from '../../hooks/useSocket';
 
 const CreateInterview = () => {
   const navigate = useNavigate();
-  const [interviewers, setInterviewers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { emit } = useSocket();
+  const [form, setForm] = useState({
+    interviewType: 'technical',
+    company: '',
+    position: '',
+    difficulty: 'medium',
+  });
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchInterviewers = async () => {
-      try {
-        const res = await api.get('/interviewers');
-        setInterviewers(res.data.data || []);
-      } catch (error) {
-        console.error('Error fetching interviewers:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const interviewTypes = [
+    { id: 'technical', label: 'Technical Interview', icon: Code, desc: 'Focuses on DSA, coding, and core engineering concepts.' },
+    { id: 'hr', label: 'HR Interview', icon: Brain, desc: 'Behavioral questions, culture fit, and soft skills.' },
+    { id: 'managerial', label: 'Managerial Round', icon: Briefcase, desc: 'Project management, leadership, and situation-based questions.' },
+    { id: 'full-mock', label: 'Full Mock Round', icon: Cpu, desc: 'A comprehensive round covering both tech and HR aspects.' },
+  ];
 
-    fetchInterviewers();
-  }, []);
+  const handleStart = () => {
+    if (!form.position) {
+      return toast.error('Please enter the position you are interviewing for');
+    }
+    setLoading(true);
 
-  const { values, errors, touched, isSubmitting, handleChange, handleBlur, handleSubmit } =
-    useForm(
-      {
-        interviewer: '',
-        company: '',
-        position: '',
-        objective: 'General Interview Practice',
-        durationMinutes: 15,
-        interviewType: 'general',
-      },
-      async (formValues) => {
-        try {
-          const res = await api.post('/interviews', formValues);
-          navigate(`/interviews/${res.data.data._id}`);
-        } catch (error) {
-          console.error('Error creating interview:', error);
-        }
-      },
-      (values) => {
-        const formErrors = {};
+    // We emit to start the interview via socket
+    emit('interview:start', form);
 
-        if (!values.interviewer) {
-          formErrors.interviewer = 'Please select an interviewer';
-        }
-
-        if (!values.interviewType) {
-          formErrors.interviewType = 'Please select interview type';
-        }
-
-        return formErrors;
-      }
-    );
-
-  if (loading) {
-    return <div className="create-interview-loading">Loading interviewers...</div>;
-  }
+    // Navigate to interview session after a short delay
+    // The actual interview ID will be managed via socket/store transition
+    // But for now, we navigate to a skeleton session
+    setTimeout(() => {
+      navigate('/interviews/session-live', { state: { ...form } });
+    }, 1500);
+  };
 
   return (
-    <div className="create-interview-container">
-      <div className="create-interview-header">
-        <h1>Start Your Interview</h1>
-        <p>Configure and begin your personalized mock interview session</p>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="page-container max-w-4xl"
+    >
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 shadow-md">
+          <MessageSquare className="w-5 h-5 text-white" />
+        </div>
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Setup Your AI Mock Interview</h1>
       </div>
+      <p className="text-dark-400 mb-8">Customize your session to get personal questions matched to your dream role</p>
 
-      <div className="create-interview-content">
-        <form onSubmit={handleSubmit} className="interview-form">
-          {/* Interviewer Selection */}
-          <div className="form-section">
-            <h2>Select Your Interviewer</h2>
-            <p className="section-description">
-              Choose an AI interviewer with unique personality traits
-            </p>
-
-            <div className="interviewers-grid">
-              {interviewers.map((interviewer) => (
-                <label
-                  key={interviewer._id}
-                  className={`interviewer-card ${
-                    values.interviewer === interviewer._id ? 'selected' : ''
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="interviewer"
-                    value={interviewer._id}
-                    checked={values.interviewer === interviewer._id}
-                    onChange={handleChange}
-                    style={{ display: 'none' }}
-                  />
-
-                  <div className="card-content">
-                    <img
-                      src={interviewer.image || 'https://via.placeholder.com/80'}
-                      alt={interviewer.name}
-                      className="interviewer-image"
-                    />
-                    <h3>{interviewer.name}</h3>
-                    <p className="interviewer-description">
-                      {interviewer.description}
-                    </p>
-
-                    <div className="personality-traits">
-                      <div className="trait">
-                        <span className="trait-label">Rapport</span>
-                        <div className="trait-bar">
-                          <div
-                            className="trait-fill"
-                            style={{
-                              width: `${interviewer.stats?.rapport * 10 || 50}%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-                      <div className="trait">
-                        <span className="trait-label">Empathy</span>
-                        <div className="trait-bar">
-                          <div
-                            className="trait-fill"
-                            style={{
-                              width: `${interviewer.stats?.empathy * 10 || 50}%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* Left Column: Config */}
+        <div className="md:col-span-2 space-y-6">
+          {/* Type Selection */}
+          <div className="space-y-3">
+            <label className="text-sm font-semibold text-dark-700">Interview Type</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {interviewTypes.map((type) => {
+                const Icon = type.icon;
+                const isActive = form.interviewType === type.id;
+                return (
+                  <button
+                    key={type.id}
+                    onClick={() => setForm({ ...form, interviewType: type.id })}
+                    className={`flex items-start gap-3 p-4 rounded-2xl text-left border-2 transition-all ${isActive
+                        ? 'border-primary-500 bg-primary-50 ring-4 ring-primary-500/10'
+                        : 'border-dark-100 bg-white hover:border-primary-200'
+                      }`}
+                  >
+                    <div className={`p-2 rounded-lg ${isActive ? 'bg-primary-500 text-white' : 'bg-dark-50 text-dark-400'}`}>
+                      <Icon className="w-5 h-5" />
                     </div>
-                  </div>
-                </label>
+                    <div>
+                      <p className={`font-semibold text-sm ${isActive ? 'text-primary-700' : 'text-dark-700'}`}>{type.label}</p>
+                      <p className="text-xs text-dark-400 mt-0.5 mt-1">{type.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Details */}
+          <div className="glass-card p-6 rounded-2xl space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-semibold text-dark-700 mb-1.5 block">Position / Role</label>
+                <div className="relative">
+                  <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                  <input
+                    type="text"
+                    placeholder="e.g. Frontend Engineer"
+                    className="input-field pl-10"
+                    value={form.position}
+                    onChange={(e) => setForm({ ...form, position: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-semibold text-dark-700 mb-1.5 block">Target Company (Optional)</label>
+                <div className="relative">
+                  <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" />
+                  <input
+                    type="text"
+                    placeholder="e.g. Google, TCS"
+                    className="input-field pl-10"
+                    value={form.company}
+                    onChange={(e) => setForm({ ...form, company: e.target.value })}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold text-dark-700 mb-1.5 block">Difficulty Level</label>
+              <div className="flex gap-2">
+                {['easy', 'medium', 'hard'].map((lvl) => (
+                  <button
+                    key={lvl}
+                    onClick={() => setForm({ ...form, difficulty: lvl })}
+                    className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium border transition-all ${form.difficulty === lvl
+                        ? 'bg-primary-500 border-primary-500 text-white shadow-md'
+                        : 'border-dark-100 bg-white text-dark-500 hover:bg-dark-50'
+                      }`}
+                  >
+                    {lvl.charAt(0).toUpperCase() + lvl.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 flex gap-3">
+            <ShieldCheck className="w-5 h-5 text-amber-500 shrink-0" />
+            <p className="text-xs text-amber-700 leading-relaxed">
+              Your session will be analyzed in real-time. Make sure you are in a quiet environment
+              and have a stable internet connection for the best experience.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: Preview/Actions */}
+        <div className="space-y-6">
+          <div className="glass-card p-6 rounded-2xl">
+            <h2 className="font-semibold text-dark-800 mb-4">Session Includes</h2>
+            <ul className="space-y-3">
+              {[
+                { label: '5-7 Key Questions', icon: Star },
+                { label: 'Real-time AI Feedback', icon: Zap },
+                { label: 'Detailed Performance Score', icon: TrendingUp },
+                { label: 'Personalized Roadmap', icon: Clock }
+              ].map((item, i) => (
+                <li key={i} className="flex items-center gap-3 text-sm text-dark-600">
+                  <item.icon className="w-4 h-4 text-primary-500" />
+                  {item.label}
+                </li>
               ))}
-            </div>
+            </ul>
 
-            {errors.interviewer && (
-              <p className="error-message">{errors.interviewer}</p>
-            )}
-          </div>
-
-          {/* Interview Details */}
-          <div className="form-section">
-            <h2>Interview Details</h2>
-
-            <div className="form-row">
-              <Input
-                label="Company (Optional)"
-                name="company"
-                value={values.company}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="e.g., Google, Amazon, Microsoft"
-              />
-              <Input
-                label="Position (Optional)"
-                name="position"
-                value={values.position}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="e.g., Software Engineer, Product Manager"
-              />
-            </div>
-
-            <div className="form-row">
-              <Select
-                label="Interview Type"
-                name="interviewType"
-                value={values.interviewType}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                options={[
-                  { value: 'general', label: 'General' },
-                  { value: 'technical', label: 'Technical' },
-                  { value: 'behavioral', label: 'Behavioral' },
-                  { value: 'hr', label: 'HR' },
-                  { value: 'system-design', label: 'System Design' },
-                ]}
-                error={touched.interviewType && errors.interviewType}
-                required
-              />
-              <Select
-                label="Duration"
-                name="durationMinutes"
-                value={values.durationMinutes}
-                onChange={handleChange}
-                options={[
-                  { value: 5, label: '5 minutes' },
-                  { value: 10, label: '10 minutes' },
-                  { value: 15, label: '15 minutes (Recommended)' },
-                  { value: 20, label: '20 minutes' },
-                  { value: 30, label: '30 minutes' },
-                ]}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Interview Objective</label>
-              <textarea
-                name="objective"
-                value={values.objective}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                rows="4"
-                placeholder="What do you want to focus on in this interview? (Optional)"
-                className="form-textarea"
-              />
+            <div className="mt-8">
+              <button
+                onClick={handleStart}
+                disabled={loading}
+                className="gradient-btn w-full py-4 flex items-center justify-center gap-2"
+              >
+                {loading ? 'Preparing Session...' : 'Start Interview Now'}
+                {!loading && <ChevronRight className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="form-actions">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate('/interviews')}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting || !values.interviewer}
-              loading={isSubmitting}
-            >
-              {isSubmitting ? 'Starting Interview...' : 'Start Interview'}
-              <ArrowRight size={20} />
-            </Button>
+          <div className="p-6 rounded-2xl bg-gradient-to-br from-dark-800 to-dark-900 text-white overflow-hidden relative">
+            <Sparkles className="absolute -right-4 -top-4 w-24 h-24 text-white/5" />
+            <p className="text-xs text-primary-400 font-bold uppercase tracking-wider mb-2">Pro Tip</p>
+            <p className="text-sm text-dark-200 leading-relaxed">
+              "Be specific with your project experiences. The AI loves data-driven results like 'Reduced latency by 40%'."
+            </p>
           </div>
-        </form>
-
-        {/* Info Sidebar */}
-        <div className="info-sidebar">
-          <Card padding="lg">
-            <h3>💡 Pro Tips</h3>
-            <ul className="tips-list">
-              <li>Choose an interviewer based on your needs</li>
-              <li>Set clear interview objectives</li>
-              <li>Use longer durations for comprehensive practice</li>
-              <li>Find a quiet, well-lit space</li>
-              <li>Have a pen and paper ready</li>
-              <li>Review feedback after each interview</li>
-            </ul>
-          </Card>
-
-          <Card padding="lg">
-            <h3>⏱️ Time Recommendations</h3>
-            <ul className="tips-list">
-              <li>
-                <strong>Quick (5 min):</strong> Practice specific answers
-              </li>
-              <li>
-                <strong>Standard (15 min):</strong> Full interview simulation
-              </li>
-              <li>
-                <strong>Full (30 min):</strong> Complete preparation
-              </li>
-            </ul>
-          </Card>
-
-          <Card padding="lg">
-            <h3>🎯 Interview Types</h3>
-            <ul className="tips-list">
-              <li>
-                <strong>Technical:</strong> Code & algorithm questions
-              </li>
-              <li>
-                <strong>Behavioral:</strong> STAR method questions
-              </li>
-              <li>
-                <strong>HR:</strong> HR-specific questions
-              </li>
-            </ul>
-          </Card>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
+
+// Helper for Missing Icon
+const TrendingUp = ({ className }) => (
+  <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+);
 
 export default CreateInterview;

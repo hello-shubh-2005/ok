@@ -4,12 +4,24 @@ import { logger } from '../utils/logger.js';
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    const conn = await mongoose.connect(config.MONGO_URI, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
 
-    logger.success('MongoDB connected successfully');
-    logger.success(`Database: ${mongoose.connection.name}`);
+    logger.success(`MongoDB connected: ${conn.connection.host}`);
+    logger.success(`Database: ${conn.connection.name}`);
 
-    return mongoose.connection;
+    mongoose.connection.on('error', (err) => {
+      logger.error(`MongoDB error: ${err.message}`);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      logger.warn('MongoDB disconnected. Attempting to reconnect...');
+    });
+
+    return conn;
   } catch (error) {
     logger.error(`MongoDB connection failed: ${error.message}`);
     process.exit(1);

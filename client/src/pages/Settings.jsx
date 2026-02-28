@@ -1,143 +1,49 @@
-import { useState } from 'react';
-import Button from '../components/ui/Button';
-import Card from '../components/ui/Card';
-import { Bell, Lock, Eye, Moon, LogOut, Delete } from 'lucide-react';
-import '../styles/pages/settings.css';
+import { motion } from 'framer-motion';
+import { Settings as SettingsIcon, Bell, Shield, Moon, Globe, Trash2, ChevronRight } from 'lucide-react';
 
 const Settings = () => {
-  const [settings, setSettings] = useState({
-    emailNotifications: true,
-    pushNotifications: false,
-    darkMode: false,
-    privateProfile: false,
-  });
-
-  const handleToggle = (key) => {
-    setSettings({ ...settings, [key]: !settings[key] });
-  };
-
   return (
-    <div className="settings-container">
-      <h1>Settings</h1>
-
-      {/* Notification Settings */}
-      <Card padding="lg" className="settings-card">
-        <div className="settings-header">
-          <h2>
-            <Bell size={24} />
-            Notifications
-          </h2>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-container max-w-4xl">
+      <div className="flex items-center gap-3 mb-8">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-dark-700 to-dark-900 shadow-md">
+          <SettingsIcon className="w-5 h-5 text-white" />
         </div>
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Platform Settings</h1>
+      </div>
 
-        <div className="setting-item">
-          <div className="setting-info">
-            <h3>Email Notifications</h3>
-            <p>Receive email updates about your interview performance</p>
+      <div className="space-y-6">
+        <div className="glass-card p-6 rounded-3xl">
+          <h3 className="font-bold text-dark-800 mb-6 font-display">Preferences</h3>
+          <div className="space-y-3">
+            {[
+              { label: 'Appearance', desc: 'Light, Dark, or System mode', icon: Moon },
+              { label: 'Language', desc: 'English (US)', icon: Globe },
+              { label: 'Push Notifications', desc: 'Immediate alerts for drive updates', icon: Bell }
+            ].map((item, i) => (
+              <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-dark-50/50 hover:bg-dark-50 transition-colors cursor-pointer group">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-xl bg-white shadow-sm text-dark-400 group-hover:text-primary-500 transition-colors">
+                    <item.icon size={18} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-dark-800">{item.label}</p>
+                    <p className="text-xs text-dark-400">{item.desc}</p>
+                  </div>
+                </div>
+                <ChevronRight size={18} className="text-dark-300" />
+              </div>
+            ))}
           </div>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={settings.emailNotifications}
-              onChange={() => handleToggle('emailNotifications')}
-            />
-            <span className="toggle-switch"></span>
-          </label>
         </div>
 
-        <div className="setting-item">
-          <div className="setting-info">
-            <h3>Push Notifications</h3>
-            <p>Get push notifications for important updates</p>
-          </div>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={settings.pushNotifications}
-              onChange={() => handleToggle('pushNotifications')}
-            />
-            <span className="toggle-switch"></span>
-          </label>
+        <div className="glass-card p-6 rounded-3xl border-red-50">
+          <h3 className="font-bold text-red-600 mb-6 font-display">Danger Zone</h3>
+          <button className="flex items-center gap-3 text-red-500 font-bold text-sm px-4 py-3 rounded-xl border border-red-100 bg-red-50/30 hover:bg-red-50 transition-all">
+            <Trash2 size={16} /> Delete Account Permanently
+          </button>
         </div>
-      </Card>
-
-      {/* Appearance Settings */}
-      <Card padding="lg" className="settings-card">
-        <div className="settings-header">
-          <h2>
-            <Eye size={24} />
-            Appearance
-          </h2>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-info">
-            <h3>Dark Mode</h3>
-            <p>Toggle dark mode for comfortable viewing</p>
-          </div>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={settings.darkMode}
-              onChange={() => handleToggle('darkMode')}
-            />
-            <span className="toggle-switch"></span>
-          </label>
-        </div>
-      </Card>
-
-      {/* Privacy Settings */}
-      <Card padding="lg" className="settings-card">
-        <div className="settings-header">
-          <h2>
-            <Lock size={24} />
-            Privacy & Security
-          </h2>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-info">
-            <h3>Private Profile</h3>
-            <p>Hide your profile from other users</p>
-          </div>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={settings.privateProfile}
-              onChange={() => handleToggle('privateProfile')}
-            />
-            <span className="toggle-switch"></span>
-          </label>
-        </div>
-
-        <Button variant="outline" fullWidth className="mt-2">
-          Change Password
-        </Button>
-      </Card>
-
-      {/* Account Actions */}
-      <Card padding="lg" className="settings-card danger">
-        <div className="settings-header">
-          <h2>Account</h2>
-        </div>
-
-        <Button
-          variant="outline"
-          icon={LogOut}
-          fullWidth
-          className="mb-2"
-        >
-          Logout
-        </Button>
-
-        <Button
-          variant="danger"
-          icon={Delete}
-          fullWidth
-        >
-          Delete Account
-        </Button>
-      </Card>
-    </div>
+      </div>
+    </motion.div>
   );
 };
 

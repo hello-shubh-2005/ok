@@ -1,43 +1,41 @@
 import { useNavigate } from 'react-router-dom';
-import Button from '../components/ui/Button';
-import { Home, ArrowLeft } from 'lucide-react';
-import '../styles/pages/not-found.css';
+import { motion } from 'framer-motion';
+import { AlertCircle, Home, ArrowLeft } from 'lucide-react';
 
 const NotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="not-found-container">
-      <div className="not-found-content">
-        <div className="error-code">404</div>
-        <h1>Page Not Found</h1>
-        <p>Oops! The page you're looking for doesn't exist.</p>
+    <div className="min-h-screen flex items-center justify-center bg-[#fafbfc] px-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="max-w-md w-full text-center"
+      >
+        <div className="w-24 h-24 rounded-3xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-8 shadow-sm">
+          <AlertCircle size={48} />
+        </div>
+        <h1 className="text-6xl font-black text-dark-900 mb-4 font-display">404</h1>
+        <h2 className="text-2xl font-bold text-dark-800 mb-4">Page Not Found</h2>
+        <p className="text-dark-400 mb-10 leading-relaxed">
+          The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+        </p>
 
-        <div className="error-actions">
-          <Button
+        <div className="flex flex-col sm:flex-row gap-4">
+          <button
             onClick={() => navigate(-1)}
-            icon={ArrowLeft}
-            variant="outline"
+            className="flex-1 outline-btn flex items-center justify-center gap-2"
           >
-            Go Back
-          </Button>
-          <Button
-            onClick={() => navigate('/dashboard')}
-            icon={Home}
+            <ArrowLeft size={18} /> Go Back
+          </button>
+          <button
+            onClick={() => navigate('/')}
+            className="flex-1 gradient-btn flex items-center justify-center gap-2"
           >
-            Go Home
-          </Button>
+            <Home size={18} /> Home
+          </button>
         </div>
-
-        <div className="error-illustration">
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="100" r="90" fill="var(--primary-very-light)" />
-            <circle cx="70" cy="80" r="8" fill="var(--primary)" />
-            <circle cx="130" cy="80" r="8" fill="var(--primary)" />
-            <path d="M 70 120 Q 100 140 130 120" stroke="var(--primary)" strokeWidth="4" fill="none" />
-          </svg>
-        </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

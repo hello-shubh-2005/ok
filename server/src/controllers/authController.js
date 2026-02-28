@@ -48,15 +48,11 @@ export const register = asyncHandler(async (req, res) => {
     throw new ConflictError('Email already registered');
   }
 
-  // Hash password
-  const salt = await bcryptjs.genSalt(10);
-  const hashedPassword = await bcryptjs.hash(password, salt);
-
   // Create user
   const user = await User.create({
     name,
     email,
-    password: hashedPassword,
+    password,
   });
 
   // Generate tokens
@@ -100,7 +96,7 @@ export const login = asyncHandler(async (req, res) => {
   }
 
   // Compare password
-  const isPasswordValid = await bcryptjs.compare(password, user.password);
+  const isPasswordValid = await user.comparePassword(password);
   if (!isPasswordValid) {
     throw new UnauthorizedError('Invalid credentials');
   }
@@ -110,7 +106,7 @@ export const login = asyncHandler(async (req, res) => {
 
   // Save refresh token
   user.refreshToken = refreshToken;
-  user.lastLogin = new Date();
+  user.lastLoginAt = new Date();
   await user.save();
 
   // Response

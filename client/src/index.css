@@ -1,93 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Properties */
-:root {
-  --primary: #3B82F6;
-  --primary-dark: #1E40AF;
-  --primary-light: #DBEAFE;
-  
-  --secondary: #8B5CF6;
-  --secondary-dark: #6D28D9;
-  
-  --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --info: #06B6D4;
-  
-  --dark: #1F2937;
-  --light: #F9FAFB;
-  --gray-500: #6B7280;
-  
-  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  --hover-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background: #F9FAFB;
-  color: #1F2937;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+@layer base {
+  :root {
+    --primary: 34, 197, 94;
+    --primary-dark: 21, 128, 61;
+    --accent: 79, 70, 229;
+    --bg-light: #f0fdf4;
+    --bg-dark-hero: linear-gradient(to bottom right, #001f1b, #062e2a, #000c14);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  body {
+    @apply transition-colors duration-500 min-h-screen antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .dark {
+    @apply bg-[#000c14] text-white;
+    color-scheme: dark;
+  }
+
+  :root:not(.dark) {
+    @apply bg-[#f7fffb] text-dark-900;
+    color-scheme: light;
+  }
+
+  /* Premium greenish background utility */
+  .bg-premium-light {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
   }
 }
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
+@layer components {
+  .page-container {
+    @apply pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+
+  .font-display {
+    font-family: 'Outfit', sans-serif;
+  }
+
+  /* Light Theme Cards */
+  .card-light {
+    @apply bg-white rounded-2xl shadow-xl border border-gray-100;
+  }
+
+  /* Dark Theme Glass Cards */
+  .card-dark {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-green-600 font-extrabold;
+  }
+
+  .gradient-btn {
+    @apply relative overflow-hidden bg-gradient-to-r from-emerald-500 to-green-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:shadow-emerald-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300;
+  }
+
+  .outline-btn {
+    @apply border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold py-3 px-8 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all duration-300;
+  }
+
+  .input-label {
+    @apply block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-tight;
+  }
+
+  .input-field {
+    @apply w-full bg-white dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-emerald-500 transition-all duration-300;
+  }
+
+  .badge-primary {
+    @apply px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-100 dark:border-emerald-800;
+  }
+
+  .hero-dark-gradient {
+    background: linear-gradient(to bottom right, #001f1b, #062e2a, #000c14);
+  }
+
+  .hero-light-gradient {
+    background: linear-gradient(to bottom, #f0fdf4, #ffffff);
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
 }
 
-.animate-slide-in {
-  animation: slideInLeft 0.3s ease-in-out;
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
 }

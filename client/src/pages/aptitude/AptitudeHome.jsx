@@ -1,185 +1,94 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../services/api';
-import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
-import { Calculator, BookOpen, Brain, Target, ArrowRight } from 'lucide-react';
-import '../../styles/pages/aptitude.css';
+import { motion } from 'framer-motion';
+import { Brain, TrendingUp, Target, Calculator, Puzzle, BookOpen, ArrowRight, BarChart3 } from 'lucide-react';
+
+const categories = [
+  { id: 'quantitative', name: 'Quantitative Aptitude', desc: 'Number series, percentages, profit & loss, time & work', icon: Calculator, questions: 200, color: 'from-blue-400 to-indigo-500', progress: 45 },
+  { id: 'logical', name: 'Logical Reasoning', desc: 'Patterns, puzzles, seating arrangement, blood relations', icon: Puzzle, questions: 180, color: 'from-purple-400 to-violet-500', progress: 62 },
+  { id: 'verbal', name: 'Verbal Ability', desc: 'Reading comprehension, grammar, sentence correction', icon: BookOpen, questions: 150, color: 'from-emerald-400 to-green-500', progress: 38 },
+  { id: 'data-interpretation', name: 'Data Interpretation', desc: 'Charts, graphs, tables, data sufficiency', icon: BarChart3, questions: 120, color: 'from-amber-400 to-orange-500', progress: 30 },
+];
 
 const AptitudeHome = () => {
   const navigate = useNavigate();
-  const [progress, setProgress] = useState(null);
-
-  useEffect(() => {
-    const fetchProgress = async () => {
-      try {
-        const res = await api.get('/aptitude/progress');
-        setProgress(res.data.data);
-      } catch (error) {
-        console.error('Error fetching progress:', error);
-      }
-    };
-
-    fetchProgress();
-  }, []);
-
-  const categories = [
-    {
-      id: 'quantitative',
-      name: 'Quantitative Aptitude',
-      description: 'Number systems, percentages, ratios, and more',
-      icon: Calculator,
-      topics: 10,
-      color: '#3b82f6',
-      progress: progress?.categoryProgress?.quantitative || 0,
-    },
-    {
-      id: 'verbal',
-      name: 'Verbal Ability',
-      description: 'Comprehension, vocabulary, sentence correction',
-      icon: BookOpen,
-      topics: 6,
-      color: '#8b5cf6',
-      progress: progress?.categoryProgress?.verbal || 0,
-    },
-    {
-      id: 'logical',
-      name: 'Logical Reasoning',
-      description: 'Series, analogies, coding-decoding, puzzles',
-      icon: Brain,
-      topics: 8,
-      color: '#f59e0b',
-      progress: progress?.categoryProgress?.logical || 0,
-    },
-  ];
 
   return (
-    <div className="aptitude-container">
-      {/* Header */}
-      <div className="aptitude-header">
-        <div>
-          <h1>Aptitude Arena</h1>
-          <p>Master aptitude with 1000+ curated questions</p>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="page-container">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md">
+          <Brain className="w-5 h-5 text-white" />
         </div>
-        <div className="header-stats">
-          <div className="stat">
-            <p className="stat-value">{progress?.topicsAttempted || 0}</p>
-            <p className="stat-label">Topics Attempted</p>
-          </div>
-          <div className="stat">
-            <p className="stat-value">{Math.round(progress?.averageScore || 0)}%</p>
-            <p className="stat-label">Average Score</p>
-          </div>
-        </div>
+        <h1 className="text-2xl md:text-3xl font-bold font-display text-dark-900">Aptitude Arena</h1>
+      </div>
+      <p className="text-dark-400 mb-8">Master quantitative, logical, and verbal skills with 1000+ curated questions and real-time analytics</p>
+
+      {/* Overall Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {[
+          { label: 'Total Questions', value: '650+', icon: Target },
+          { label: 'Completed', value: '127', icon: TrendingUp },
+          { label: 'Accuracy', value: '73%', icon: Brain },
+          { label: 'Streak', value: '5 days', icon: '🔥' },
+        ].map((stat, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            className="glass-card p-4 rounded-2xl text-center"
+          >
+            <p className="text-2xl font-bold text-dark-900 font-display">{stat.value}</p>
+            <p className="text-xs text-dark-400 mt-0.5">{stat.label}</p>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Overall Progress */}
-      {progress && (
-        <Card className="overall-progress" padding="lg">
-          <h2>Overall Progress</h2>
-          <div className="progress-stats">
-            <div className="progress-stat">
-              <span className="label">Total Attempts</span>
-              <span className="value">{progress.totalAttempts}</span>
-            </div>
-            <div className="progress-stat">
-              <span className="label">Average Score</span>
-              <span className="value">{Math.round(progress.averageScore)}%</span>
-            </div>
-            <div className="progress-stat">
-              <span className="label">Mastered Topics</span>
-              <span className="value">{progress.masteredTopics || 0}</span>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* Categories Grid */}
-      <div className="categories-grid">
-        {categories.map((category) => {
-          const Icon = category.icon;
+      {/* Categories */}
+      <h2 className="text-lg font-semibold text-dark-800 mb-4">Choose a Category</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {categories.map((cat, i) => {
+          const Icon = cat.icon;
           return (
-            <Card
-              key={category.id}
-              className="category-card"
-              padding="lg"
-              hoverable
+            <motion.div
+              key={cat.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 + i * 0.1 }}
+              className="glass-card-hover p-6 rounded-2xl cursor-pointer"
+              onClick={() => navigate(`/aptitude/${cat.id}`)}
             >
-              <div className="category-header">
-                <div className="category-icon" style={{ background: category.color }}>
-                  <Icon size={32} color="white" />
+              <div className="flex items-start gap-4">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center shadow-md flex-shrink-0`}>
+                  <Icon className="w-6 h-6 text-white" />
                 </div>
-                <Badge variant="primary">{category.topics} Topics</Badge>
-              </div>
-
-              <h3>{category.name}</h3>
-              <p className="category-description">{category.description}</p>
-
-              {/* Progress Bar */}
-              <div className="progress-bar-wrapper">
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{
-                      background: category.color,
-                      width: `${category.progress}%`,
-                    }}
-                  ></div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-semibold text-dark-800 mb-1">{cat.name}</h3>
+                  <p className="text-sm text-dark-400 mb-3">{cat.desc}</p>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-dark-400">{cat.questions} questions</span>
+                    <span className="text-xs font-semibold text-primary-600">{cat.progress}%</span>
+                  </div>
+                  <div className="w-full bg-dark-100 rounded-full h-2">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${cat.progress}%` }}
+                      transition={{ duration: 1, delay: 0.3 }}
+                      className={`h-2 rounded-full bg-gradient-to-r ${cat.color}`}
+                    />
+                  </div>
                 </div>
-                <span className="progress-text">{Math.round(category.progress)}%</span>
               </div>
-
-              <Button
-                fullWidth
-                variant="primary"
-                onClick={() => navigate(`/aptitude/${category.id}`)}
-                icon={ArrowRight}
-              >
-                Practice
-              </Button>
-            </Card>
+              <div className="flex justify-end mt-4">
+                <span className="text-sm font-medium text-primary-600 flex items-center gap-1">
+                  Start Practice <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </motion.div>
           );
         })}
       </div>
-
-      {/* Tips Section */}
-      <Card className="tips-section" padding="lg">
-        <h2>💡 Pro Tips for Aptitude Success</h2>
-        <div className="tips-grid">
-          <div className="tip">
-            <div className="tip-number">1</div>
-            <h4>Start with Fundamentals</h4>
-            <p>Begin with basic concepts before moving to advanced problems</p>
-          </div>
-          <div className="tip">
-            <div className="tip-number">2</div>
-            <h4>Time Management</h4>
-            <p>Practice with time constraints to improve speed and accuracy</p>
-          </div>
-          <div className="tip">
-            <div className="tip-number">3</div>
-            <h4>Focus on Weak Areas</h4>
-            <p>Identify and concentrate on topics where you struggle most</p>
-          </div>
-          <div className="tip">
-            <div className="tip-number">4</div>
-            <h4>Learn Shortcuts</h4>
-            <p>Master shortcuts and tricks for faster problem-solving</p>
-          </div>
-          <div className="tip">
-            <div className="tip-number">5</div>
-            <h4>Practice Daily</h4>
-            <p>Consistent daily practice yields better results than cramming</p>
-          </div>
-          <div className="tip">
-            <div className="tip-number">6</div>
-            <h4>Review Mistakes</h4>
-            <p>Analyze incorrect answers to avoid repeating the same errors</p>
-          </div>
-        </div>
-      </Card>
-    </div>
+    </motion.div>
   );
 };
 
